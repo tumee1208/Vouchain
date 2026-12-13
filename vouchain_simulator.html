@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VouChain — try peer credit in your browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8eef4;
+  --bg-glow:radial-gradient(1200px 500px at 10% -10%,#c5dde8 0%,transparent 55%),
+            radial-gradient(900px 400px at 90% 0%,#d5e5d8 0%,transparent 50%),
+            linear-gradient(180deg,#e8eef4 0%,#dfe7ef 100%);
+  --surface:#fbfcfd;
+  --surface2:#f0f4f8;
+  --ink:#15202b;
+  --muted:#5c6b7a;
+  --line:#c9d4df;
+  --teal:#0f6f68;
+  --teal-deep:#0a524d;
+  --teal-soft:rgba(15,111,104,.1);
+  --amber:#b45309;
+  --amber-soft:rgba(180,83,9,.12);
+  --green:#1b7f4e;
+  --green-soft:rgba(27,127,78,.1);
+  --red:#b42318;
+  --red-soft:rgba(180,35,24,.1);
+  --sans:'Manrope',system-ui,sans-serif;
+  --display:'Fraunces',Georgia,serif;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(21,32,43,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--ink);min-height:100vh;
+  background:var(--bg);background-image:var(--bg-glow);
+  line-height:1.5;
+}
+a{color:var(--teal-deep);font-weight:600}
+.app{max-width:1120px;margin:0 auto;padding:28px 20px 64px;position:relative}
+.brand-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-family:var(--display);font-size:clamp(2rem,5vw,2.75rem);font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1}
+.brand em{font-style:normal;color:var(--teal)}
+.brand-links{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.pitch{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.pitch h2{font-family:var(--display);font-size:1.35rem;font-weight:560;margin-bottom:8px;letter-spacing:-.02em}
+.pitch .lead{font-size:1.02rem;color:var(--ink);max-width:52rem;margin-bottom:14px}
+.principle{
+  background:var(--teal-soft);border-left:3px solid var(--teal);
+  padding:12px 14px;border-radius:0 10px 10px 0;font-size:.95rem;color:var(--ink);
+}
+.principle strong{color:var(--teal-deep)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+.step{
+  background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;
+}
+.step-n{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+.step h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.step p{font-size:13px;color:var(--muted);margin:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:800px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);
+  cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+}
+.metric:hover,.metric:focus-visible{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--teal-soft)}
+.metric.is-open{border-color:var(--teal);background:var(--teal-soft)}
+.metric-label{font-size:12px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.metric-label::after{content:'?';font-size:11px;font-weight:700;color:var(--teal);border:1px solid var(--line);border-radius:999px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff}
+.metric-hint{font-size:11px;color:var(--muted);margin-top:2px}
+.metric-value{font-family:var(--display);font-size:1.55rem;font-weight:700;margin-top:6px;letter-spacing:-.02em;color:var(--ink)}
+.metric-explain{
+  display:none;background:var(--surface);border:1px solid var(--teal);border-radius:12px;
+  padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow);
+}
+.metric-explain.show{display:block}
+.metric-explain h3{font-size:15px;font-weight:700;margin-bottom:6px;color:var(--teal-deep)}
+.metric-explain p{font-size:14px;color:var(--ink);margin:0 0 8px;line-height:1.55}
+.metric-explain p:last-child{margin-bottom:0}
+.metric-explain .close-x{float:right;border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:0 0 0 8px}
+.main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow);
+}
+.panel-header{
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.panel-header h2{font-size:15px;font-weight:700;color:var(--ink)}
+.panel-header .sub{font-size:12px;color:var(--muted);font-weight:500}
+.panel-body{padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tab{
+  padding:8px 12px;font-size:13px;font-weight:600;border:1px solid var(--line);
+  border-radius:999px;cursor:pointer;color:var(--muted);background:var(--surface2);
+}
+.tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.action-form{display:flex;flex-direction:column;gap:12px}
+label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:5px}
+select,input[type=number],input[type=text]{
+  width:100%;padding:10px 12px;background:#fff;border:1px solid var(--line);
+  border-radius:10px;color:var(--ink);font-family:var(--sans);font-size:14px;
+}
+.btn{
+  width:100%;padding:12px 14px;font-family:var(--sans);font-size:14px;font-weight:700;
+  border:none;border-radius:10px;cursor:pointer;margin-top:2px;
+}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-deep)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.btn-sm{width:auto;padding:7px 12px;font-size:12px;display:inline-block}
+.info-box{
+  background:var(--surface2);border:1px solid var(--line);border-radius:10px;
+  padding:12px;font-size:13px;color:var(--muted);line-height:1.55;
+}
+.info-box span,.info-box strong{color:var(--ink)}
+.info-box code{font-size:12px;background:#fff;padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+.help{font-size:13px;color:var(--muted);margin-bottom:10px}
+.auto-row{display:flex;gap:8px;margin-top:8px}
+.auto-row .btn{margin-top:0}
+.depositors-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px;max-height:380px;overflow-y:auto}
+@media(max-width:600px){.depositors-grid{grid-template-columns:1fr}}
+.depositor-card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.depositor-card.voucher-active{border-color:var(--teal);background:var(--teal-soft)}
+.dep-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.dep-role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal);margin-bottom:6px}
+.dep-deposit{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--ink)}
+.dep-interest,.dep-credit{font-size:12px;color:var(--muted);margin-top:3px}
+.loans-list,.log{padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.loan-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+}
+.loan-info{font-size:13px}
+.loan-type{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.type-vouched{background:var(--teal-soft);color:var(--teal-deep)}
+.type-credit{background:var(--amber-soft);color:var(--amber)}
+.repay-btn{
+  padding:8px 12px;font-family:var(--sans);font-size:12px;font-weight:700;
+  background:var(--teal);color:#fff;border:none;border-radius:8px;cursor:pointer;
+}
+.repay-btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.log-entry{font-size:13px;padding:10px 12px;border-radius:10px;border-left:3px solid;line-height:1.45;background:#fff}
+.log-entry.deposit{border-color:var(--green);background:var(--green-soft);color:var(--ink)}
+.log-entry.borrow{border-color:var(--teal);background:var(--teal-soft);color:var(--ink)}
+.log-entry.repay{border-color:var(--amber);background:var(--amber-soft);color:var(--ink)}
+.log-entry.withdraw{border-color:var(--muted);color:var(--ink)}
+.log-entry.system{border-color:var(--line);color:var(--muted)}
+.formula{
+  font-size:12px;line-height:1.7;background:var(--surface2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;color:var(--muted);white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;
+}
+.formula .ok{color:var(--green)}.formula .hl{color:var(--red)}.formula .bl{color:var(--teal-deep)}
+.warning-banner{
+  display:none;background:var(--red-soft);border:1px solid #f0b4ae;border-radius:12px;
+  padding:12px 14px;font-size:13px;color:var(--red);margin-bottom:14px;
+}
+.warning-banner.show{display:block}
+.empty-state{font-size:13px;color:var(--muted);text-align:center;padding:24px}
+.result-note{font-size:12px;color:var(--muted);padding:12px 14px 0}
+.result-row{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
+.result-info{font-size:12px;line-height:1.55}
+.result-pnl{font-size:13px;font-weight:700;white-space:nowrap}
+.result-pnl.profit{color:var(--green)}.result-pnl.loss{color:var(--red)}
+details.advanced{
+  background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
+  padding:0;margin-top:8px;margin-bottom:16px;
+}
+details.advanced>summary{
+  cursor:pointer;padding:14px 16px;font-weight:700;font-size:14px;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.advanced>summary::-webkit-details-marker{display:none}
+details.advanced>summary::after{content:'Show';font-size:12px;font-weight:600;color:var(--teal)}
+details.advanced[open]>summary::after{content:'Hide'}
+.advanced-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.adv-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+@media(max-width:700px){.adv-metrics{grid-template-columns:1fr}}
+.adv-metric{
+  background:var(--surface2);border-radius:10px;padding:10px 12px;border:1px solid var(--line);
+  cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;
+}
+.adv-metric:hover,.adv-metric.is-open{border-color:var(--teal)}
+.adv-metric .metric-label{font-size:11px}.adv-metric .metric-value{font-size:1.1rem;margin-top:4px}
+.adv-metric .metric-label::after{content:'?';font-size:10px;font-weight:700;color:var(--teal);margin-left:6px}
+#farmReport{white-space:normal;color:var(--muted);font-size:13px;line-height:1.5;max-height:420px;overflow:auto}
+#farmReport .farm-h{color:var(--teal-deep);font-weight:700;margin:12px 0 6px}
+#farmReport .farm-p{margin:0 0 4px}
+#farmReport .farm-cast{margin:4px 0 2px;color:var(--ink)}
+#farmReport .farm-wallets{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+#farmReport .farm-w{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+#farmReport .farm-w-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+#farmReport .farm-w-name{color:var(--ink);font-weight:700}
+#farmReport .farm-w-role{color:var(--muted);font-size:11px;text-transform:uppercase}
+#farmReport .farm-w-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px}
+#farmReport .farm-w-grid i{font-style:normal;color:var(--muted)}
+#farmReport .farm-w-grid b{color:var(--ink);font-weight:700}
+#farmReport .farm-gloss{font-size:12px;color:var(--muted);margin:6px 0 0;padding:8px;background:var(--surface2);border-radius:8px}
+#farmReport .farm-hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+#farmReport .farm-now{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);color:var(--amber)}
+#farmReport .farm-ok{color:var(--green)}
+#farmReport .farm-bad{color:var(--red)}
+#farmReport .farm-note{color:var(--ink)}
+.footer-note{margin-top:8px;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand-row">
+    <div class="brand">Vou<em>Chain</em></div>
+    <div class="brand-links">
+      <a href="vouchain-concept.html">Concept</a>
+      <a href="vouchain-schema.html">Rules schema</a>
+      <a href="FUNDRAISING.md">Donate</a>
+      <a href="RULES.md">Full rules</a>
+    </div>
+  </div>
+
+  <section class="pitch">
+    <h2>Borrow with someone’s trust — not only with spare collateral</h2>
+    <p class="lead">
+      A friend (the <strong>voucher</strong>) locks real money behind a borrower they know.
+      When that loan is repaid from <strong>real interest</strong>, the voucher can earn a share —
+      weighted by how much capital they had at risk — and only after proving the loan came back.
+    </p>
+    <div class="principle">
+      <strong>The work vouchers do:</strong> put capital at risk → bring in a repaid loan → then get paid from real interest (not printed money).
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">Step 1</div>
+        <h3>Vouch with real cash</h3>
+        <p>Someone locks their deposit behind a borrower. If it goes bad, that locker can lose it — the commons does not bail them out.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">Step 2</div>
+        <h3>Repay on time</h3>
+        <p>Borrower pays principal + interest. The voucher then chooses to join the commons (earn reputation) or keep it as a private deal.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">Step 3</div>
+        <h3>Earn only after proof</h3>
+        <p>Shared yield comes from real repaid interest, split by capital at risk among active vouchers. No repaid loan → no that payout.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="warning-banner" id="warningBanner"></div>
+
+  <p class="help" style="margin-bottom:8px">Tap a number for a plain-English explanation.</p>
+  <div class="metrics">
+    <button type="button" class="metric" data-metric="vault" onclick="explainMetric('vault', this)">
+      <div class="metric-label">Commons vault</div>
+      <div class="metric-value" id="mReserve">$0</div>
+      <div class="metric-hint">Shared cash from repaid interest tax</div>
+    </button>
+    <button type="button" class="metric" data-metric="deposits" onclick="explainMetric('deposits', this)">
+      <div class="metric-label">People’s deposits</div>
+      <div class="metric-value" id="mTD">$0</div>
+      <div class="metric-hint">Money sitting with participants</div>
+    </button>
+    <button type="button" class="metric" data-metric="rhob" onclick="explainMetric('rhob', this)">
+      <div class="metric-label">Base rate ρB</div>
+      <div class="metric-value" id="mRhoB">10%</div>
+      <div class="metric-hint">Voted by idle reputation holders <span id="mRhoBSrc"></span></div>
+    </button>
+    <button type="button" class="metric" data-metric="basecr" onclick="explainMetric('basecr', this)">
+      <div class="metric-label">Cr cash price (base)</div>
+      <div class="metric-value" id="mBaseCr">$0</div>
+      <div class="metric-hint">What idle reputation is worth to redeem</div>
+    </button>
+  </div>
+  <div class="metric-explain" id="metricExplain" role="region" aria-live="polite"></div>
+
+  <div class="main">
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Try it</h2>
+          <span class="sub">One action at a time</span>
+        </div>
+        <div class="panel-body">
+          <p class="help">Start with <strong>Add money</strong>, then <strong>Lend</strong> to someone, then settle the loan under <strong>Open deals</strong>.</p>
+          <div class="tabs">
+            <button class="tab active" onclick="setTab('deposit')">Add money</button>
+            <button class="tab" onclick="setTab('borrow')">Lend / sell Cr</button>
+            <button class="tab" onclick="setTab('withdraw')">Withdraw</button>
+            <button class="tab" onclick="setTab('redeem')">Cash out Cr</button>
+            <button class="tab" onclick="setTab('govern')">Vote</button>
+          </div>
+
+          <div class="action-form" id="tab-deposit">
+            <div class="info-box">Put cash into a wallet. That cash can later vouch for a borrower.</div>
+            <div><label>Name</label><input type="text" id="depName" placeholder="e.g. Alex"></div>
+            <div><label>Amount ($)</label><input type="number" id="depAmount" min="1" placeholder="150"></div>
+            <button class="btn btn-primary" onclick="doDeposit()">Add money</button>
+          </div>
+
+          <div class="action-form" id="tab-borrow" style="display:none">
+            <div><label>What do you want to do?</label>
+              <select id="borrowType" onchange="updateBorrowUI()">
+                <option value="vouched">Lend to someone I trust (Tier 1)</option>
+                <option value="credit">Turn my reputation (Cr) into cash (Tier 2)</option>
+              </select>
+            </div>
+            <div id="borrowerNameWrap"><label>Borrower name</label><input type="text" id="borrowerName" placeholder="e.g. Sam"></div>
+            <div id="voucherField"><label>Who is putting money at risk?</label><select id="voucherSelect"></select></div>
+            <div id="vouchedRateField"><label>Interest rate they charge (%)</label><input type="number" id="vouchedRate" value="10" min="0" step="0.5" oninput="updateBorrowInfo()"></div>
+            <div id="creditOwnerField" style="display:none"><label>Whose Cr to sell</label><select id="creditOwnerSelect"></select></div>
+            <div id="creditCrField" style="display:none"><label>How much Cr (blank = max)</label><input type="number" id="creditToSell" min="0" step="1" oninput="updateBorrowInfo()"></div>
+            <div><label id="amountLabel">Loan amount ($)</label><input type="number" id="borrowAmount" min="1" placeholder="100" oninput="updateBorrowInfo()"></div>
+            <div class="info-box" id="borrowInfo">Pick an action above.</div>
+            <button class="btn btn-primary" onclick="doBorrow()">Do it</button>
+          </div>
+
+          <div class="action-form" id="tab-withdraw" style="display:none">
+            <div class="info-box">Take out free cash (not locked behind an open loan).</div>
+            <div><label>Whose wallet</label><select id="withdrawSelect"></select></div>
+            <div class="info-box" id="withdrawInfo">—</div>
+            <button class="btn btn-danger" onclick="doWithdraw()">Withdraw free cash</button>
+          </div>
+
+          <div class="action-form" id="tab-redeem" style="display:none">
+            <div class="info-box">
+              Burn idle reputation (Cr) for cash from the commons <strong>backing</strong> pool.
+              This is not the same as selling Cr on the sell line.
+            </div>
+            <div><label>Cr holder</label><select id="redeemSelect" onchange="updateRedeemInfo()"></select></div>
+            <div><label>How much Cr (blank = max)</label><input type="number" id="redeemCr" min="0" step="1" oninput="updateRedeemInfo()"></div>
+            <div class="info-box" id="redeemInfo">—</div>
+            <button class="btn btn-primary" onclick="doRedeemCr()">Cash out at base price</button>
+          </div>
+
+          <div class="action-form" id="tab-govern" style="display:none">
+            <div class="info-box">
+              People with <strong>idle Cr</strong> set the base rate and how long a vouched loan may stay unpaid.
+              Miss the deadline → forced private deal (no reputation mint).
+            </div>
+            <div><label>Voter (needs idle Cr)</label><select id="governSelect" onchange="updateGovernInfo()"></select></div>
+            <div><label>Base rate vote (%)</label><input type="number" id="rhoBVoteInput" min="0" max="100" step="0.5" value="10" oninput="updateGovernInfo()"></div>
+            <div><label>Max wait for repay (ticks)</label><input type="number" id="waitVoteInput" min="1" max="30" step="1" value="5" oninput="updateGovernInfo()"></div>
+            <div class="info-box" id="governInfo">—</div>
+            <button class="btn btn-primary" onclick="doGovernVote()">Save my vote</button>
+            <button class="btn btn-ghost" onclick="doGovernClear()">Clear my vote</button>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+            <div class="info-box" id="autoInfo">Demo autoplay is off.</div>
+            <div class="auto-row">
+              <button class="btn btn-primary" onclick="startAuto()">Play demo</button>
+              <button class="btn btn-ghost" onclick="stopAuto()">Stop</button>
+            </div>
+            <button class="btn btn-ghost" style="margin-top:8px" onclick="stepAuto()">One random step</button>
+            <button class="btn btn-ghost" style="margin-top:8px" onclick="resetToSeed()">Reset to 10 people</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2>People</h2>
+          <span class="sub">Cash &amp; reputation</span>
+        </div>
+        <div class="depositors-grid" id="depositorsGrid"><div class="empty-state" style="grid-column:1/-1">No one yet — add money to start.</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Open deals</h2>
+          <span class="sub">Repay here to unlock voucher payout</span>
+        </div>
+        <div class="loans-list" id="loansList"><div class="empty-state">No open loans. Lend to someone to create one.</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>What just happened</h2>
+          <span class="sub">Newest first</span>
+        </div>
+        <div class="log" id="eventLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="advanced">
+    <summary>Advanced / lab (formulas, farm test, sell-line details)</summary>
+    <div class="advanced-body">
+      <p class="help" style="margin-top:12px">For builders. Everyday visitors can ignore this.</p>
+      <div class="adv-metrics">
+        <button type="button" class="adv-metric" data-metric="sellline" onclick="explainMetric('sellline', this)">
+          <div class="metric-label">Sell line / lent out</div>
+          <div class="metric-value" id="mSellLine">$0</div>
+        </button>
+        <button type="button" class="adv-metric" data-metric="backing" onclick="explainMetric('backing', this)">
+          <div class="metric-label">Cr backing pool</div>
+          <div class="metric-value" id="mBacking">$0</div>
+        </button>
+        <button type="button" class="adv-metric" data-metric="rhoc" onclick="explainMetric('rhoc', this)">
+          <div class="metric-label">Sell rate · utilization</div>
+          <div class="metric-value" id="mRhoC">5%</div>
+        </button>
+      </div>
+      <div class="metric-explain" id="metricExplainAdv" style="margin-top:8px"></div>
+
+      <div class="panel" style="box-shadow:none">
+        <div class="panel-header"><h2>Farm lab</h2><span class="sub">Can sock puppets print cash?</span></div>
+        <div class="panel-body">
+          <div class="info-box" style="margin-bottom:8px">
+            Runs the same buttons as above, one click at a time. Shows whether a closed farm group gets richer.
+          </div>
+          <div><label>Scenario</label>
+            <select id="farmScenario">
+              <option value="twoWallet">A · Two pairs Accept → try to cash out</option>
+              <option value="twoWalletReject">B · Two pairs Reject (control — no Cr)</option>
+              <option value="farmThenGenuine">C · Farm first, then small outsiders, then cash out</option>
+              <option value="farmThenBigGenuine">D · Farm, then large outsiders, then cash out</option>
+              <option value="multiWallet">E · 5 sock pairs farm → cash out</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+            <div><label>Cycles</label><input type="number" id="farmCycles" value="5" min="1" max="50"></div>
+            <div><label>Loan size $</label><input type="number" id="farmPrincipal" value="100" min="10"></div>
+            <div><label>Rate %</label><input type="number" id="farmRate" value="10" min="1" max="50" step="0.5"></div>
+            <div><label>Delay ms</label><input type="number" id="farmDelay" value="500" min="100" max="3000" step="100"></div>
+          </div>
+          <button class="btn btn-primary" id="farmRunBtn" onclick="runFarmScenario()" style="margin-top:10px">Run farm story</button>
+          <button class="btn btn-ghost" onclick="stopFarmRun()">Stop</button>
+          <div class="info-box" id="farmReport" style="margin-top:8px">Farm story appears here.</div>
+        </div>
+      </div>
+
+      <div class="panel" style="box-shadow:none">
+        <div class="panel-header"><h2>Credit sale results</h2></div>
+        <div class="result-note">Tier‑2 sell/buyback outcomes (Cr valued at $1 face for this table).</div>
+        <div class="loans-list" id="creditResults"><div class="empty-state">No completed sales.</div></div>
+      </div>
+
+      <div class="panel" style="box-shadow:none">
+        <div class="panel-header"><h2>Live parameters</h2></div>
+        <div class="panel-body"><div class="formula" id="paramBox"></div></div>
+      </div>
+      <div class="panel" style="box-shadow:none;margin-bottom:0">
+        <div class="panel-header"><h2>Live economics</h2></div>
+        <div class="panel-body"><div class="formula" id="econBox"></div></div>
+      </div>
+    </div>
+  </details>
+
+  <p class="footer-note">Early prototype · donations optional — <a href="FUNDRAISING.md">donate</a> · not a token sale · not financial advice · <a href="RULES.md">rules</a></p>
+</div>
+
+<script>
+// ═══════════ METRIC EXPLAINERS (tap a number) ═══════════
+const METRIC_HELP = {
+  vault: {
+    title: 'Commons vault',
+    body: [
+      'This is the shared cash pot of the system — money that came from interest tax when vouchers chose to join the commons on a repaid loan.',
+      'It is not people’s personal deposits. Personal wallets are separate.',
+      'The vault pays out when someone sells Cr for cash, or redeems idle Cr at the base price. It grows when repaid interest is taxed into the commons.'
+    ]
+  },
+  deposits: {
+    title: 'People’s deposits',
+    body: [
+      'Total cash still sitting in participant wallets (their spendable money).',
+      'Part of a wallet can be locked when someone vouchs for a borrower — that locked slice is “at risk” until the loan is repaid.',
+      'This number is personal money in accounts, not the commons vault.'
+    ]
+  },
+  rhob: {
+    title: 'Base rate ρB',
+    body: [
+      'The commons recognition ceiling. On a trusted lend, interest up to this rate can mint reputation (Cr) and feed the shared pot; anything above can stay private cash for the voucher.',
+      'People who hold idle Cr vote on this rate (and on how long a loan may wait before auto-private settlement).',
+      'If nobody has voted, it falls back to an average of past completed vouched rates.'
+    ]
+  },
+  basecr: {
+    title: 'Cr cash price (base)',
+    body: [
+      'What one idle Cr is worth if you burn it for cash from the backing slice of the commons (Redeem).',
+      'Roughly: backing pool ÷ all idle Cr in the system. If there is almost no idle Cr, this shows n/a.',
+      'This is not the same as selling Cr on the sell line (that price can be lower when the line is busy).'
+    ]
+  },
+  sellline: {
+    title: 'Sell line / lent out',
+    body: [
+      'Only part of the commons is available for “sell Cr → get cash now” deals. That capacity is the sell line.',
+      '“Lent out” is cash already paid out on open Cr sells that still need a buyback.',
+      'When lent out fills the sell line, new sells get squeezed or stop.'
+    ]
+  },
+  backing: {
+    title: 'Cr backing pool',
+    body: [
+      'The other slice of the commons — reserved to support idle Cr’s base redeem price.',
+      'Redeem pays from here (subject to rules). It is not meant to be drained by the sell/buyback line.'
+    ]
+  },
+  rhoc: {
+    title: 'Sell rate · utilization',
+    body: [
+      'When lots of the sell line is already lent out (high utilization), the buyback interest rate rises and new sells get smaller.',
+      'That protects the commons from being emptied too fast by Cr→cash conversions.'
+    ]
+  }
+};
+
+function explainMetric(key, el) {
+  const info = METRIC_HELP[key];
+  if (!info) return;
+  const mainBox = document.getElementById('metricExplain');
+  const advBox = document.getElementById('metricExplainAdv');
+  const useAdv = el && el.classList.contains('adv-metric');
+  const box = useAdv ? advBox : mainBox;
+  const other = useAdv ? mainBox : advBox;
+
+  document.querySelectorAll('.metric.is-open, .adv-metric.is-open').forEach(n => n.classList.remove('is-open'));
+
+  const already = box && box.dataset.openKey === key && box.classList.contains('show');
+  if (other) { other.classList.remove('show'); other.innerHTML = ''; other.dataset.openKey = ''; }
+  if (already) {
+    box.classList.remove('show');
+    box.innerHTML = '';
+    box.dataset.openKey = '';
+    return;
+  }
+
+  if (el) el.classList.add('is-open');
+  const paras = info.body.map(p => `<p>${p}</p>`).join('');
+  box.innerHTML =
+    `<button type="button" class="close-x" onclick="closeMetricExplain()" aria-label="Close">×</button>` +
+    `<h3>${info.title}</h3>${paras}`;
+  box.dataset.openKey = key;
+  box.classList.add('show');
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function closeMetricExplain() {
+  ['metricExplain', 'metricExplainAdv'].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.classList.remove('show');
+    box.innerHTML = '';
+    box.dataset.openKey = '';
+  });
+  document.querySelectorAll('.metric.is-open, .adv-metric.is-open').forEach(n => n.classList.remove('is-open'));
+}
+
+// ═══════════ CONCEPT PARAMETERS ═══════════
+const ALPHA_V = 0.20;   // αV  vouched → reserve (tax / overcollateral)
+const ALPHA_C = 0.30;   // αC  buyback interest → reserve
+const BETA_V  = 0.50;   // βV  buyback → voucher pool (capped at αC)
+const BETA_CR = 0.20;   // βCr buyback → idle Cr holders
+const Q_MAX   = 1.0;    // anti-print: cash/Cr ≤ interest that minted Cr
+const RESERVE_SELL_SHARE = 0.50; // σ: max share of R for sell/buyback line; (1−σ)·R backs idle Cr
+const DEFAULT_RHO_V = 0.10;
+const CREDIT_BASE = 0.05;
+const CREDIT_SLOPE = 0.20;
+const CR_FACE_VALUE = 1;
+const CR_HALF_LIFE = 8; // ticks until freshness ~0.5
+const BUYBACK_TERM = 5; // ticks until the buyback option expires
+const DEFAULT_VOUCH_WAIT = 5; // Tier-1 repay wait if idle-Cr holders have not voted
+const MIN_VOUCH_WAIT = 1;
+const MAX_VOUCH_WAIT = 30;
+const MIN_SELL_CASH = 0.01; // reject dust sells that UI would show as $0.00
+const MIN_SELL_CR = 0.01;
+
+let state = {
+  depositors: [],
+  loans: [],
+  reserve: 0,
+  totalInterestPaid: 0,
+  nextId: 1,
+  nextLoanId: 1,
+  tick: 0,
+  completedVouched: [],
+  completedCreditSales: [],
+  stats: { txCount: 0, totalLoansIssued: 0, completedLoans: 0 },
+  auto: { running: false, timerId: null }
+};
+
+const seedNames = ["Tum","Duk","Munkh","Amina","Bilguun","Bat","Dorj","Dulam","Bayar","Mendee"];
+const seedAmounts = [120,250,80,340,175,90,420,60,310,200];
+
+function mkDep(name, deposit) {
+  return {
+    id: state.nextId++, name, deposit,
+    claimedInterest: 0, pendingInterest: 0, pendingCreditYield: 0,
+    interestPaid: 0, // Cr face (lifetime recognized interest credited)
+    borrowed: 0,
+    crFreshness: 1,  // 1 = fresh; decays; renew on buyback
+    lastRenewTick: 0,
+    rHeld: 0,        // optional: $ contributed into reserve (not used for vote)
+    rhoBVote: null,  // preferred ρB — weight = idle Cr
+    waitVote: null   // preferred Tier-1 repay wait (ticks) — weight = idle Cr
+  };
+}
+
+function initSeed() {
+  seedNames.forEach((n,i) => state.depositors.push(mkDep(n, seedAmounts[i])));
+  // seed ρB history
+  state.completedVouched = [{ rate: 0.10, principal: 300 }, { rate: 0.10, principal: 200 }];
+  log('10 people joined with starting cash. Tip: Add money → Lend → settle under Open deals. Vouchers earn from real repaid interest only after a loan comes back.', 'system');
+  render();
+}
+
+// ═══════════ HELPERS ═══════════
+const fmt = n => '$' + n.toFixed(2);
+const pct = n => (n * 100).toFixed(1) + '%';
+
+function getTD() {
+  return state.depositors.reduce((s,d) => s + Math.max(0, d.deposit + d.claimedInterest), 0);
+}
+function getCreditOut() {
+  return state.loans.filter(l => l.type === 'credit').reduce((s,l) => s + l.amount, 0);
+}
+/**
+ * Reserve accounting:
+ *   state.reserve = vault cash currently in R
+ *   L = cash out on open Cr sell/buybacks
+ *   R_gross = vault + L  (sell does not print: vault↓ L↑, gross unchanged)
+ */
+function getReserveGross() {
+  return Math.max(0, state.reserve + getCreditOut());
+}
+/** Sell/buyback capacity bucket = σ · R_gross (example: gross=$1000, σ=50% → $500 max L). */
+function getSellBucket() {
+  return Math.max(0, getReserveGross() * RESERVE_SELL_SHARE);
+}
+/** Cr backing pool = (1−σ) · R_gross — sets base value of idle Cr. */
+function getBackingPool() {
+  return Math.max(0, getReserveGross() * (1 - RESERVE_SELL_SHARE));
+}
+function getTotalIdleCr() {
+  return state.depositors.reduce((s, d) => s + getCrIdle(d), 0);
+}
+/**
+ * Base Cr value = backing / total idle Cr
+ *   e.g. backing $500, idle 2000 Cr → $0.25 per Cr
+ * Meaning: pro-rata claim on the Reserve backing slice if you redeem.
+ * Not a market price for sell/buyback (that uses σ·R_gross + arc/slip).
+ * When idle Cr is ~0, base is undefined → return 0.
+ */
+function getBaseCrValue() {
+  const idle = getTotalIdleCr();
+  if (idle < MIN_SELL_CR) return 0;
+  return getBackingPool() / idle;
+}
+function formatBaseCr() {
+  const idle = getTotalIdleCr();
+  if (idle < MIN_SELL_CR) return 'n/a (no idle Cr)';
+  return fmt(getBaseCrValue()) + '/Cr';
+}
+/** U against the sell line (not full R): U = L / (σ·R). */
+function getUtilization() {
+  const bucket = getSellBucket();
+  const L = getCreditOut();
+  if (bucket <= 0) return L > 0 ? 1 : 0;
+  return Math.min(1, L / bucket);
+}
+function getRhoC(u = getUtilization()) {
+  return CREDIT_BASE + CREDIT_SLOPE * u;
+}
+function getHistoricalRhoB() {
+  const h = state.completedVouched;
+  if (!h.length) return DEFAULT_RHO_V;
+  let wp = 0, ws = 0;
+  h.forEach(x => { wp += x.principal * x.rate; ws += x.principal; });
+  return ws ? wp / ws : DEFAULT_RHO_V;
+}
+/** Effective ρB: idle-Cr holders’ votes weighted by current idle Cr; else historical average. */
+function getRhoB() {
+  let weight = 0, sum = 0;
+  state.depositors.forEach(d => {
+    const w = getCrIdle(d);
+    if (!(w > 0) || d.rhoBVote == null || typeof d.rhoBVote !== 'number') return;
+    weight += w;
+    sum += w * d.rhoBVote;
+  });
+  if (weight > 0) return sum / weight;
+  return getHistoricalRhoB();
+}
+function getRhoBSource() {
+  const w = state.depositors.reduce((s, d) => {
+    if (getCrIdle(d) > 0 && d.rhoBVote != null) return s + getCrIdle(d);
+    return s;
+  }, 0);
+  return w > 0 ? 'voted' : 'history';
+}
+/**
+ * Tier-1 repay wait (ticks): idle-Cr weighted vote.
+ * Unpaid by dueTick → auto Reject (no Cr). Fallback = DEFAULT_VOUCH_WAIT.
+ */
+function getWaitTicks() {
+  let weight = 0, sum = 0;
+  state.depositors.forEach(d => {
+    const w = getCrIdle(d);
+    if (!(w > 0) || d.waitVote == null || typeof d.waitVote !== 'number') return;
+    weight += w;
+    sum += w * d.waitVote;
+  });
+  if (weight > 0) {
+    return Math.max(MIN_VOUCH_WAIT, Math.min(MAX_VOUCH_WAIT, Math.round(sum / weight)));
+  }
+  return DEFAULT_VOUCH_WAIT;
+}
+function getWaitSource() {
+  const w = state.depositors.reduce((s, d) => {
+    if (getCrIdle(d) > 0 && d.waitVote != null) return s + getCrIdle(d);
+    return s;
+  }, 0);
+  return w > 0 ? 'voted' : 'default';
+}
+function mintRShares(d, amount) {
+  if (!d || !(amount > 0)) return;
+  d.rHeld = (d.rHeld || 0) + amount; // ledger only — ρB weight is idle Cr
+}
+function totalIdleCrVoted() {
+  return state.depositors.reduce((s, d) => s + getCrIdle(d), 0);
+}
+function getArc(u = getUtilization()) {
+  return Math.pow(Math.max(0, 1 - u * u), 0.7);
+}
+function getSlip(c, R = state.reserve) {
+  if (R <= 0) return 0;
+  return Math.max(0, 1 - c / (2 * R));
+}
+function getCr(d) { return Math.max(0, d.interestPaid || 0); }
+function getCrSold(d) {
+  return state.loans.filter(l => l.type === 'credit' && l.creditOwnerId === d.id)
+    .reduce((s,l) => s + (l.crSold || 0), 0);
+}
+function getCrIdle(d) { return Math.max(0, getCr(d) - getCrSold(d)); }
+function getLockedVouch(id) {
+  return state.loans.filter(l => l.type === 'vouched' && l.voucherId === id)
+    .reduce((s,l) => s + l.amount, 0);
+}
+function getFree(d) {
+  return Math.max(0, d.deposit + d.claimedInterest - getLockedVouch(d.id));
+}
+/** Headroom on sell/buyback line only: σ·R − L (backing slice cannot be sold). */
+function getHeadroom() { return Math.max(0, getSellBucket() - getCreditOut()); }
+
+/** Effective conversion q = min(Q_MAX, P/Cr) with draw shaping, capped by sell-line headroom */
+function getSellCashForCr(d, crSlice) {
+  if (!d || crSlice <= 0 || state.reserve <= 0) return 0;
+  const arc = getArc(), head = getHeadroom();
+  if (arc <= 0 || head <= 0) return 0;
+  const bucket = getSellBucket();
+  const raw = crSlice * arc * getSlip(crSlice, bucket > 0 ? bucket : state.reserve);
+  const capped = Math.min(raw, head, crSlice * Q_MAX); // q ≤ 1
+  return Math.max(0, capped);
+}
+function getMaxSellCr(d) {
+  const idle = getCrIdle(d);
+  if (idle <= 0) return { cr: 0, cash: 0, q: 0 };
+  // Maximize cash (not Cr): near c=2R slip→0 so "largest Cr with cash>0" collapses to ~0$
+  let lo = 0, hi = idle, best = 0, bestCash = 0;
+  for (let i = 0; i < 40; i++) {
+    const m1 = lo + (hi - lo) / 3;
+    const m2 = hi - (hi - lo) / 3;
+    const c1 = getSellCashForCr(d, m1);
+    const c2 = getSellCashForCr(d, m2);
+    if (c1 < c2) lo = m1; else hi = m2;
+    if (c1 > bestCash) { bestCash = c1; best = m1; }
+    if (c2 > bestCash) { bestCash = c2; best = m2; }
+  }
+  // Treat sub-cent / dust capacity as no sell (avoids $0.00 phantom buybacks)
+  if (bestCash < MIN_SELL_CASH || best < MIN_SELL_CR) return { cr: 0, cash: 0, q: 0 };
+  const q = bestCash / best;
+  return { cr: best, cash: bestCash, q };
+}
+
+function getVoucherRate(id) {
+  const ls = state.loans.filter(l => l.type === 'vouched' && l.voucherId === id);
+  if (!ls.length) return DEFAULT_RHO_V;
+  let t = 0, w = 0;
+  ls.forEach(l => { t += l.amount; w += l.amount * (l.rate ?? DEFAULT_RHO_V); });
+  return t ? w / t : DEFAULT_RHO_V;
+}
+function yieldCap(id) {
+  return (1 - ALPHA_V) * Math.min(getVoucherRate(id), getRhoB());
+}
+function yieldWeight(id) {
+  const locked = getLockedVouch(id);
+  return locked > 0 ? locked * yieldCap(id) : 0;
+}
+
+/** Cr yield age factor — quantity unchanged; βCr rights decay */
+function crAgeFactor(d) {
+  const age = Math.max(0, state.tick - (d.lastRenewTick || 0));
+  return Math.pow(0.5, age / CR_HALF_LIFE); // half-life decay
+}
+function idleCrYieldWeight(d) {
+  return getCrIdle(d) * crAgeFactor(d);
+}
+
+function decayAllFreshness() {
+  // freshness mirror of age factor for display
+  state.depositors.forEach(d => { d.crFreshness = crAgeFactor(d); });
+}
+
+function getLockSnapshot() {
+  const snap = {};
+  state.depositors.forEach(d => { snap[d.id] = getLockedVouch(d.id); });
+  return snap;
+}
+function yieldWeightWithSnap(id, lockSnap) {
+  if (!lockSnap) return yieldWeight(id);
+  const locked = lockSnap[id] || 0;
+  if (locked <= 0) return 0;
+  return locked * yieldCap(id);
+}
+function distributeVoucherPool(pool, excludeId, lockSnap = null) {
+  if (pool <= 0) return 0;
+  let total = 0;
+  state.depositors.forEach(d => {
+    if (d.id !== excludeId) total += yieldWeightWithSnap(d.id, lockSnap);
+  });
+  if (total <= 0) { state.reserve += pool; return pool; }
+  state.depositors.forEach(d => {
+    if (d.id === excludeId) return;
+    const w = yieldWeightWithSnap(d.id, lockSnap);
+    if (w > 0) d.pendingInterest += pool * (w / total);
+  });
+  return 0;
+}
+/** Reject = plain P2P: forfeit network pending; re-split to other eligible vouchers. */
+function forfeitPendingYield(excludeId) {
+  const d = state.depositors.find(x => x.id === excludeId);
+  if (!d) return 0;
+  const pool = d.pendingInterest || 0;
+  d.pendingInterest = 0;
+  if (pool <= 0) return 0;
+  return distributeVoucherPool(pool, excludeId);
+}
+
+function distributeCrYieldPool(pool, excludeId) {
+  if (pool <= 0) return 0;
+  let total = 0;
+  state.depositors.forEach(d => { if (d.id !== excludeId) total += idleCrYieldWeight(d); });
+  if (total <= 0) { state.reserve += pool; return pool; }
+  state.depositors.forEach(d => {
+    if (d.id === excludeId) return;
+    const w = idleCrYieldWeight(d);
+    if (w > 0) d.pendingCreditYield += pool * (w / total);
+  });
+  return 0;
+}
+
+function log(msg, type = 'system') {
+  const el = document.getElementById('eventLog');
+  const div = document.createElement('div');
+  div.className = 'log-entry ' + type;
+  div.textContent = `[t${state.tick}] ${msg}`;
+  el.insertBefore(div, el.firstChild);
+}
+
+function bumpTick(settleExpired = true) {
+  state.tick += 1;
+  decayAllFreshness();
+  if (settleExpired) {
+    settleExpiredVouchedLoans();
+    settleExpiredCreditSales();
+  }
+}
+
+function recordCreditSaleOutcome(loan, status, interest = 0) {
+  const boughtBack = status === 'bought back';
+  const cashPaid = boughtBack ? loan.amount + interest : 0;
+  const crReturned = boughtBack ? loan.crSold + interest : 0;
+  const crLost = boughtBack ? 0 : loan.crSold;
+  const netPnl = loan.amount - cashPaid + (crReturned - loan.crSold) * CR_FACE_VALUE;
+
+  state.completedCreditSales.unshift({
+    sellerId: loan.creditOwnerId,
+    sellerName: loan.borrowerName,
+    openedTick: loan.openedTick,
+    settledTick: state.tick,
+    status,
+    cashReceived: loan.amount,
+    cashPaid,
+    crSold: loan.crSold,
+    crReturned,
+    crMinted: boughtBack ? interest : 0,
+    crLost,
+    netPnl
+  });
+}
+
+function settleExpiredCreditSales() {
+  const expired = state.loans.filter(l => l.type === 'credit' && state.tick >= l.dueTick);
+  if (!expired.length) return;
+
+  const expiredIds = new Set(expired.map(l => l.id));
+  expired.forEach(loan => {
+    const seller = state.depositors.find(d => d.id === loan.creditOwnerId);
+    if (seller) seller.interestPaid = Math.max(0, seller.interestPaid - (loan.crSold || 0));
+    // Vault already debited on sell — do NOT debit again. Clearing L shrinks R_gross (loss).
+    recordCreditSaleOutcome(loan, 'expired');
+    log(`${loan.borrowerName}'s buyback expired: ${fmt(loan.crSold || 0)} Cr forfeited. Vault unchanged (cash left on sell); L cleared.`, 'system');
+    state.stats.completedLoans++;
+  });
+  state.loans = state.loans.filter(l => !expiredIds.has(l.id));
+}
+
+/** Borrower cash available to repay Tier-1 (borrowed book + deposit + claimed). */
+function vouchBorrowerCapacity(b) {
+  if (!b) return 0;
+  return Math.max(0, b.borrowed || 0) + Math.max(0, b.deposit || 0) + Math.max(0, b.claimedInterest || 0);
+}
+
+/**
+ * Tier-1 past idle-Cr wait with no repay → forced Reject path (no Cr).
+ * If borrower cannot pay → default: voucher loses lock, still no Cr (Reject-like for commons).
+ */
+function settleExpiredVouchedLoans() {
+  const expired = state.loans.filter(l => l.type === 'vouched' && l.dueTick != null && state.tick >= l.dueTick);
+  if (!expired.length) return;
+  expired.forEach(loan => {
+    if (!state.loans.some(l => l.id === loan.id)) return;
+    const b = state.depositors.find(d => d.id === loan.borrowerId);
+    const v = state.depositors.find(d => d.id === loan.voucherId);
+    const interest = loan.amount * loan.rate;
+    const due = loan.amount + interest;
+    const wait = loan.waitTicks != null ? loan.waitTicks : getWaitTicks();
+    if (vouchBorrowerCapacity(b) + 1e-9 >= due) {
+      log(`Tier-1 wait expired (t${loan.dueTick}, wait ${wait}): ${loan.borrowerName} unpaid → auto Reject (no Cr).`, 'system');
+      repayLoanForcedReject(loan.id);
+    } else {
+      // Default: voucher loses locked P; no Cr; pending forfeited like Reject
+      let forfeited = 0, fb = 0;
+      if (v) {
+        forfeited = v.pendingInterest || 0;
+        fb = forfeitPendingYield(v.id);
+        let need = loan.amount;
+        const useC = Math.min(v.claimedInterest || 0, need);
+        v.claimedInterest -= useC;
+        need -= useC;
+        v.deposit = Math.max(0, (v.deposit || 0) - need);
+      }
+      if (b) b.borrowed = Math.max(0, (b.borrowed || 0) - loan.amount);
+      state.loans = state.loans.filter(l => l.id !== loan.id);
+      state.stats.completedLoans++;
+      state.stats.txCount++;
+      log(
+        `Tier-1 wait expired (t${loan.dueTick}): ${loan.borrowerName} cannot pay → DEFAULT. ` +
+        `${v ? v.name : 'voucher'} loses lock ${fmt(loan.amount)}; no Cr (Reject-like). ` +
+        `Pending ${fmt(forfeited)} forfeited → ${fb > 0 ? 'R' : 'others'}.`,
+        'system'
+      );
+    }
+  });
+}
+
+/** Settle vouched loan as Reject without advancing tick again (used by timeout). */
+function repayLoanForcedReject(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan || loan.type !== 'vouched') return;
+  const actual = loan.amount * loan.rate;
+  const v = state.depositors.find(d => d.id === loan.voucherId);
+  state.totalInterestPaid += actual;
+  let forfeited = 0, fb = 0;
+  if (v) {
+    forfeited = v.pendingInterest || 0;
+    fb = forfeitPendingYield(v.id);
+    v.claimedInterest += actual;
+  }
+  const b = state.depositors.find(d => d.id === loan.borrowerId);
+  if (b) {
+    const due = loan.amount + actual;
+    const use = Math.min(b.borrowed || 0, due);
+    b.borrowed -= use;
+    let need = due - use;
+    const useC = Math.min(b.claimedInterest || 0, need);
+    b.claimedInterest -= useC;
+    need -= useC;
+    b.deposit -= need;
+  }
+  state.loans = state.loans.filter(l => l.id !== loanId);
+  state.stats.txCount++;
+  state.stats.completedLoans++;
+  log(
+    `${loan.borrowerName} auto-REJECTED (wait timeout) — ${v ? v.name : 'voucher'} kept interest ${fmt(actual)} as cash. No Cr. ` +
+    `Pending ${fmt(forfeited)} forfeited → ${fb > 0 ? 'Reserve' : 'other vouchers'}.`,
+    'repay'
+  );
+}
+
+// ═══════════ ACTIONS ═══════════
+function processDeposit(name, amount) {
+  if (!name || !(amount > 0)) return { ok: false, message: 'Need name and amount.' };
+  let d = state.depositors.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (d) d.deposit += amount;
+  else { d = mkDep(name, amount); state.depositors.push(d); }
+  bumpTick();
+  log(`${d.name} deposited ${fmt(amount)}.`, 'deposit');
+  state.stats.txCount++;
+  return { ok: true };
+}
+function doDeposit() {
+  const r = processDeposit(document.getElementById('depName').value.trim(), parseFloat(document.getElementById('depAmount').value));
+  if (!r.ok) return alert(r.message);
+  document.getElementById('depName').value = '';
+  document.getElementById('depAmount').value = '';
+  render();
+}
+
+function processVouchedBorrow(voucherId, borrowerName, amount, rate) {
+  const v = state.depositors.find(d => d.id === voucherId);
+  if (!v) return { ok: false, message: 'No voucher.' };
+  if (!(amount > 0) || amount > getFree(v)) return { ok: false, message: 'Insufficient free balance.' };
+  if (!borrowerName) return { ok: false, message: 'Borrower name required.' };
+  rate = typeof rate === 'number' ? rate : DEFAULT_RHO_V;
+
+  let borrower = state.depositors.find(d => d.name.toLowerCase() === borrowerName.toLowerCase());
+  if (!borrower) {
+    borrower = mkDep(borrowerName, 0);
+    state.depositors.push(borrower);
+  }
+  borrower.borrowed = (borrower.borrowed || 0) + amount;
+
+  const wait = getWaitTicks();
+  const dueTick = state.tick + wait;
+  state.loans.push({
+    id: state.nextLoanId++, type: 'vouched',
+    borrowerName, borrowerId: borrower.id, voucherId: v.id,
+    amount, rate, openedTick: state.tick, dueTick, waitTicks: wait
+  });
+  // Advance clock but do not settle this brand-new loan on the same open tick.
+  bumpTick(false);
+  state.stats.txCount++;
+  state.stats.totalLoansIssued++;
+  log(`${borrowerName} borrowed ${fmt(amount)} vouched by ${v.name} @ ρV ${pct(rate)}. Wait ${wait} ticks (due t${dueTick}) — unpaid → auto Reject.`, 'borrow');
+  return { ok: true };
+}
+
+/** Tier 2: sell Cr to Reserve for cash, timed buyback */
+function processCrSell(ownerId, requestCash, requestCr) {
+  const d = state.depositors.find(x => x.id === ownerId);
+  if (!d) return { ok: false, message: 'No holder.' };
+  const idle = getCrIdle(d);
+  if (idle <= 0) return { ok: false, message: 'No idle Cr to sell.' };
+
+  let crSold, cash;
+  if (requestCr > 0) {
+    crSold = Math.min(requestCr, idle);
+    cash = getSellCashForCr(d, crSold);
+    if (requestCash > 0) cash = Math.min(cash, requestCash);
+    // back out if shaping reduced cash a lot — keep consistent q
+    if (cash <= 0) return { ok: false, message: 'Sell compressed to 0 (U/headroom).' };
+  } else if (requestCash > 0) {
+    // find cr needed for ~requestCash
+    const max = getMaxSellCr(d);
+    cash = Math.min(requestCash, max.cash);
+    if (cash <= 0) return { ok: false, message: 'No sell capacity.' };
+    // approximate cr = cash / q_eff using max q
+    const q = max.q > 0 ? max.q : Q_MAX;
+    crSold = Math.min(idle, cash / q);
+    cash = getSellCashForCr(d, crSold);
+  } else {
+    const max = getMaxSellCr(d);
+    crSold = max.cr; cash = max.cash;
+  }
+  if (!(crSold >= MIN_SELL_CR && cash >= MIN_SELL_CASH)) {
+    return { ok: false, message: 'Sell too small (need meaningful cash and Cr). Headroom/U may be exhausted.' };
+  }
+
+  const q = cash / crSold;
+  if (!(q > 0) || q > Q_MAX + 1e-9) return { ok: false, message: 'Blocked: invalid q (print bound).' };
+  if (cash > state.reserve + 1e-9) {
+    return { ok: false, message: `Vault only has ${fmt(state.reserve)}; cannot pay ${fmt(cash)}.` };
+  }
+  if (cash > getHeadroom() + 1e-9) {
+    return { ok: false, message: 'Exceeds sell-line headroom.' };
+  }
+
+  const rate = getRhoC();
+  state.reserve -= cash; // vault ↓ ; L ↑ via loan → R_gross unchanged
+  d.deposit += cash;
+
+  state.loans.push({
+    id: state.nextLoanId++, type: 'credit',
+    borrowerName: d.name, borrowerId: d.id, creditOwnerId: d.id,
+    amount: cash, rate, crSold, conversionRate: q,
+    openedTick: state.tick, dueTick: state.tick + BUYBACK_TERM
+  });
+  bumpTick();
+  state.stats.txCount++;
+  state.stats.totalLoansIssued++;
+  log(`${d.name} SOLD ${fmt(crSold)} Cr → ${fmt(cash)} cash from vault (q=${q.toFixed(3)}) @ ρC ${pct(rate)}. Vault now ${fmt(state.reserve)}. Buyback due t${state.tick - 1 + BUYBACK_TERM}.`, 'borrow');
+  return { ok: true, cash, cr: crSold, q };
+}
+
+function doBorrow() {
+  const type = document.getElementById('borrowType').value;
+  let result;
+  if (type === 'vouched') {
+    const rate = parseFloat(document.getElementById('vouchedRate').value);
+    result = processVouchedBorrow(
+      parseInt(document.getElementById('voucherSelect').value),
+      document.getElementById('borrowerName').value.trim(),
+      parseFloat(document.getElementById('borrowAmount').value),
+      isNaN(rate) ? DEFAULT_RHO_V : rate / 100
+    );
+  } else {
+    const cash = parseFloat(document.getElementById('borrowAmount').value);
+    const cr = parseFloat(document.getElementById('creditToSell').value);
+    result = processCrSell(
+      parseInt(document.getElementById('creditOwnerSelect').value),
+      isNaN(cash) || cash <= 0 ? null : cash,
+      isNaN(cr) || cr <= 0 ? null : cr
+    );
+  }
+  if (!result.ok) return alert(result.message);
+  document.getElementById('borrowerName').value = '';
+  document.getElementById('borrowAmount').value = '';
+  document.getElementById('creditToSell').value = '';
+  render();
+}
+
+/**
+ * @param {'accept'|'reject'} [taxChoice] Tier‑1 only
+ * @param {object|null} [lockSnap] optional freeze of locks (farm batch) so sequential
+ *   repayments do not orphan (1−αV) into R just because the first voucher unlocked.
+ */
+function repayLoan(loanId, taxChoice = 'accept', lockSnap = null) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  // Let a buyback submitted on its deadline tick complete before expiry settles.
+  bumpTick(false);
+
+  if (loan.type === 'vouched') {
+    // Past idle-Cr wait with no timely repay → Reject only (no Accept / no Cr)
+    let choice = taxChoice;
+    if (loan.dueTick != null && state.tick >= loan.dueTick && choice !== 'reject') {
+      choice = 'reject';
+      log(`Tier-1 past wait (due t${loan.dueTick}) — Accept blocked; forced Reject.`, 'system');
+    }
+    const acceptTax = choice !== 'reject';
+    const rhoB = getRhoB();
+    const actual = loan.amount * loan.rate;
+    const rec = loan.amount * Math.min(loan.rate, rhoB);
+    const exc = loan.amount * Math.max(loan.rate - rhoB, 0);
+    const v = state.depositors.find(d => d.id === loan.voucherId);
+    const snap = lockSnap || getLockSnapshot();
+
+    state.totalInterestPaid += actual;
+
+    if (acceptTax) {
+      // ACCEPT ρB tax: recognized interest enters commons → Cr for voucher
+      const toR = rec * ALPHA_V;
+      const toPool = rec * (1 - ALPHA_V);
+      state.reserve += toR;
+      const fb = distributeVoucherPool(toPool, loan.voucherId, snap);
+      mintRShares(v, toR);
+
+      if (v) {
+        v.interestPaid += rec; // Cr mint = recognized only
+        if (exc > 0) v.claimedInterest += exc; // private premium above ρB
+        v.claimedInterest += v.pendingInterest;
+        v.pendingInterest = 0;
+      }
+      state.completedVouched.push({ rate: loan.rate, principal: loan.amount });
+      log(`${loan.borrowerName} repaid; ${v?v.name:'voucher'} ACCEPTED ρB tax. I_rec ${fmt(rec)} → R+${fmt(toR)} pool ${fmt(toPool)}${fb>0?'→R':''}; Cr+${fmt(rec)}${exc>0?`; excess cash ${fmt(exc)}`:''}.`, 'repay');
+    } else {
+      // REJECT ρB tax = plain P2P: keep own loan interest only.
+      // No Cr, no R tax, and forfeit pending network yield → re-split to other vouchers.
+      let forfeited = 0, fb = 0;
+      if (v) {
+        forfeited = v.pendingInterest || 0;
+        fb = forfeitPendingYield(v.id);
+        v.claimedInterest += actual;
+      }
+      log(`${loan.borrowerName} repaid; ${v?v.name:'voucher'} REJECTED ρB tax (plain P2P) — kept own interest ${fmt(actual)} as cash. No Cr. Pending ${fmt(forfeited)} forfeited → ${fb>0?'Reserve (no other vouchers)':'other eligible vouchers'}.`, 'repay');
+    }
+
+    const b = state.depositors.find(d => d.id === loan.borrowerId);
+    if (b) {
+      const due = loan.amount + actual;
+      const use = Math.min(b.borrowed || 0, due);
+      b.borrowed -= use;
+      b.deposit -= (due - use);
+    }
+  } else {
+    // BUYBACK — principal returns to vault (sell already debited it); interest splits on top.
+    const d = state.depositors.find(x => x.id === loan.creditOwnerId);
+    const interest = loan.amount * loan.rate;
+    const resT = interest * ALPHA_C;
+    const vT = interest * BETA_V;
+    const vPool = Math.min(vT, resT);
+    const vExc = vT - vPool;
+    const crPool = interest * BETA_CR;
+
+    if (d) {
+      const due = loan.amount + interest;
+      let need = due;
+      const useC = Math.min(d.claimedInterest || 0, need);
+      d.claimedInterest -= useC;
+      need -= useC;
+      if (d.deposit < need - 1e-9) {
+        log(`${d.name} cannot fund buyback due ${fmt(due)}.`, 'system');
+        return; // leave loan active
+      }
+      d.deposit -= need;
+
+      d.interestPaid += interest;
+      d.lastRenewTick = state.tick;
+      d.crFreshness = 1;
+      d.claimedInterest += (d.pendingCreditYield || 0);
+      d.pendingCreditYield = 0;
+    }
+
+    state.reserve += loan.amount; // principal back to vault
+    const toReserve = resT + vExc;
+    state.reserve += toReserve;
+    state.totalInterestPaid += interest;
+
+    distributeVoucherPool(vPool, d ? d.id : -1);
+    const crFb = distributeCrYieldPool(crPool, d ? d.id : -1);
+    mintRShares(d, toReserve);
+
+    recordCreditSaleOutcome(loan, 'bought back', interest);
+    log(`${loan.borrowerName} BUYBACK: paid ${fmt(loan.amount)}+${fmt(interest)}. Principal restored to vault. Interest R+${fmt(toReserve)} vouchers ${fmt(vPool)} idle-Cr ${fmt(crPool-crFb)}.`, 'repay');
+  }
+
+  state.loans = state.loans.filter(l => l.id !== loanId);
+  state.stats.txCount++;
+  state.stats.completedLoans++;
+  settleExpiredCreditSales();
+  render();
+}
+
+function processWithdraw(id) {
+  const d = state.depositors.find(x => x.id === id);
+  if (!d) return { ok: false, message: 'Not found.' };
+  const locked = getLockedVouch(d.id);
+  const free = getFree(d);
+  if (locked > 0 && free <= 0) return { ok: false, message: 'All balance lent out.' };
+  const w = free > 0 ? free : (d.deposit + d.claimedInterest);
+  if (w <= 0) return { ok: false, message: 'Nothing to withdraw.' };
+  const useC = Math.min(d.claimedInterest, w);
+  d.claimedInterest -= useC;
+  d.deposit -= (w - useC);
+  bumpTick();
+  log(`${d.name} withdrew ${fmt(w)}.`, 'system');
+  state.stats.txCount++;
+  if (getLockedVouch(d.id) === 0 && getCrSold(d) === 0 && d.deposit + d.claimedInterest <= 0 && getCr(d) <= 0)
+    state.depositors = state.depositors.filter(x => x.id !== id);
+  return { ok: true };
+}
+function doWithdraw() {
+  const r = processWithdraw(parseInt(document.getElementById('withdrawSelect').value));
+  if (!r.ok) return alert(r.message);
+  render();
+}
+
+// ═══════════ UI ═══════════
+function setTab(t) {
+  ['deposit','borrow','withdraw','redeem','govern'].forEach(x => {
+    document.getElementById('tab-'+x).style.display = x === t ? 'flex' : 'none';
+  });
+  document.querySelectorAll('.tabs .tab').forEach((el,i) => {
+    el.classList.toggle('active', ['deposit','borrow','withdraw','redeem','govern'][i] === t);
+  });
+  if (t === 'borrow') { populateBorrow(); updateBorrowUI(); }
+  if (t === 'withdraw') populateWithdraw();
+  if (t === 'redeem') populateRedeem();
+  if (t === 'govern') populateGovern();
+}
+function populateRedeem() {
+  const sel = document.getElementById('redeemSelect');
+  const holders = state.depositors.filter(d => getCrIdle(d) > 0);
+  sel.innerHTML = (holders.length ? holders : state.depositors).map(d =>
+    `<option value="${d.id}">${d.name} · idle Cr ${fmt(getCrIdle(d))}</option>`
+  ).join('') || '<option value="">—</option>';
+  updateRedeemInfo();
+}
+/** Max vault cash redeemable without breaking L ≤ σ·(vault − C + L). */
+function getMaxRedeemCash() {
+  const V = state.reserve;
+  const L = getCreditOut();
+  const sigma = RESERVE_SELL_SHARE;
+  if (!(V > 0)) return 0;
+  if (sigma <= 0) return V;
+  // After paying C: L ≤ σ(V − C + L)  ⇒  C ≤ V + L − L/σ
+  return Math.max(0, Math.min(V, V + L - L / sigma));
+}
+function updateRedeemInfo() {
+  const box = document.getElementById('redeemInfo');
+  const d = state.depositors.find(x => x.id === parseInt(document.getElementById('redeemSelect').value));
+  const base = getBaseCrValue();
+  const backing = getBackingPool();
+  const idleTot = getTotalIdleCr();
+  const maxCash = getMaxRedeemCash();
+  if (!d) { box.textContent = 'No holder.'; return; }
+  const idle = getCrIdle(d);
+  let want = parseFloat(document.getElementById('redeemCr').value);
+  if (isNaN(want) || want <= 0) want = idle;
+  want = Math.min(want, idle);
+  let cash = want * base;
+  if (cash > backing) { cash = backing; want = base > 0 ? cash / base : 0; }
+  if (cash > maxCash) { cash = maxCash; want = base > 0 ? cash / base : 0; }
+  const blocked = maxCash < MIN_SELL_CASH && idle >= MIN_SELL_CR;
+  box.innerHTML =
+    `σ=${pct(RESERVE_SELL_SHARE)} · sell bucket <span>${fmt(getSellBucket())}</span> · backing <span>${fmt(backing)}</span><br>` +
+    `Total idle Cr <span>${fmt(idleTot)}</span> · base <span>${formatBaseCr()}</span> · redeemable now <span>${fmt(maxCash)}</span><br>` +
+    (blocked
+      ? `<span style="color:var(--yellow)">Sell line full — redeem blocked until buybacks refill the vault.</span>`
+      : `${d.name}: redeem <span>${fmt(want)}</span> Cr → cash <span>${fmt(cash)}</span>`);
+}
+function processCrRedeem(ownerId, requestCr) {
+  const d = state.depositors.find(x => x.id === ownerId);
+  if (!d) return { ok: false, message: 'No holder.' };
+  const idle = getCrIdle(d);
+  const base = getBaseCrValue();
+  if (!(idle > 0) || !(base > 0)) return { ok: false, message: 'No idle Cr or zero base value (empty backing).' };
+  let cr = (requestCr > 0) ? Math.min(requestCr, idle) : idle;
+  let cash = cr * base;
+  const backing = getBackingPool();
+  if (cash > backing) {
+    cash = backing;
+    cr = base > 0 ? cash / base : 0;
+  }
+  const maxCash = getMaxRedeemCash();
+  if (cash > maxCash) {
+    cash = maxCash;
+    cr = base > 0 ? cash / base : 0;
+  }
+  if (!(cr >= MIN_SELL_CR && cash >= MIN_SELL_CASH)) {
+    return {
+      ok: false,
+      message: maxCash < MIN_SELL_CASH
+        ? 'Redeem blocked: sell line is full — buybacks must return cash before backing can leave the vault.'
+        : 'Redeem too small.'
+    };
+  }
+  d.interestPaid = Math.max(0, (d.interestPaid || 0) - cr);
+  d.deposit += cash;
+  state.reserve = Math.max(0, state.reserve - cash);
+  bumpTick(false);
+  state.stats.txCount++;
+  log(`${d.name} redeemed ${fmt(cr)} Cr @ base ${fmt(base)}/Cr → ${fmt(cash)} cash. Backing left ${fmt(getBackingPool())}. New base ${formatBaseCr()}.`, 'withdraw');
+  return { ok: true, cash, cr, base };
+}
+function doRedeemCr() {
+  const id = parseInt(document.getElementById('redeemSelect').value);
+  const crIn = parseFloat(document.getElementById('redeemCr').value);
+  const r = processCrRedeem(id, isNaN(crIn) || crIn <= 0 ? null : crIn);
+  if (!r.ok) return alert(r.message);
+  document.getElementById('redeemCr').value = '';
+  render();
+  populateRedeem();
+}
+function populateGovern() {
+  const sel = document.getElementById('governSelect');
+  const holders = state.depositors.filter(d => getCrIdle(d) > 0);
+  const list = holders.length ? holders : state.depositors;
+  sel.innerHTML = list.map(d =>
+    `<option value="${d.id}">${d.name} · idle Cr ${fmt(getCrIdle(d))}${d.rhoBVote != null ? ` · vote ${pct(d.rhoBVote)}` : ''}</option>`
+  ).join('') || '<option value="">—</option>';
+  updateGovernInfo();
+}
+function updateGovernInfo() {
+  const box = document.getElementById('governInfo');
+  const id = parseInt(document.getElementById('governSelect').value);
+  const d = state.depositors.find(x => x.id === id);
+  if (!d) { box.innerHTML = 'No participant.'; return; }
+  const voteIn = parseFloat(document.getElementById('rhoBVoteInput').value);
+  const waitIn = parseInt(document.getElementById('waitVoteInput').value);
+  const idle = getCrIdle(d);
+  const total = totalIdleCrVoted();
+  const power = total > 0 ? idle / total : 0;
+  box.innerHTML =
+    `${d.name}: idle Cr <span>${fmt(idle)}</span> · vote power <span>${(power*100).toFixed(1)}%</span><br>` +
+    `ρB vote: <span>${d.rhoBVote == null ? 'abstain' : pct(d.rhoBVote)}</span> · ` +
+    `effective ρB <span>${pct(getRhoB())}</span> (<span>${getRhoBSource()}</span>)<br>` +
+    `Wait vote: <span>${d.waitVote == null ? 'abstain' : d.waitVote + ' ticks'}</span> · ` +
+    `effective wait <span>${getWaitTicks()} ticks</span> (<span>${getWaitSource()}</span>)` +
+    (idle <= 0 ? `<br><span style="color:var(--yellow)">No idle Cr — vote weight is 0 until you hold idle credit again.</span>` : '') +
+    (isNaN(voteIn) ? '' : `<br>Draft ρB <span>${voteIn.toFixed(1)}%</span>`) +
+    (isNaN(waitIn) ? '' : ` · draft wait <span>${waitIn}</span> ticks`);
+}
+function doGovernVote() {
+  const id = parseInt(document.getElementById('governSelect').value);
+  const d = state.depositors.find(x => x.id === id);
+  if (!d) return alert('Select a Cr holder.');
+  if (!(getCrIdle(d) > 0)) return alert('No idle Cr — mint Cr (Accept tax) or wait for buyback to return sold Cr to idle.');
+  const pctIn = parseFloat(document.getElementById('rhoBVoteInput').value);
+  const waitIn = parseInt(document.getElementById('waitVoteInput').value);
+  if (isNaN(pctIn) || pctIn < 0 || pctIn > 100) return alert('ρB vote must be 0–100%.');
+  if (isNaN(waitIn) || waitIn < MIN_VOUCH_WAIT || waitIn > MAX_VOUCH_WAIT) {
+    return alert(`Wait vote must be ${MIN_VOUCH_WAIT}–${MAX_VOUCH_WAIT} ticks.`);
+  }
+  d.rhoBVote = pctIn / 100;
+  d.waitVote = waitIn;
+  bumpTick(false);
+  state.stats.txCount++;
+  log(
+    `${d.name} voted ρB=${pct(d.rhoBVote)}, wait=${d.waitVote} ticks (weight idle Cr ${fmt(getCrIdle(d))}). ` +
+    `Effective ρB→${pct(getRhoB())}, wait→${getWaitTicks()} (${getWaitSource()}).`,
+    'system'
+  );
+  render();
+  populateGovern();
+}
+function doGovernClear() {
+  const id = parseInt(document.getElementById('governSelect').value);
+  const d = state.depositors.find(x => x.id === id);
+  if (!d) return;
+  d.rhoBVote = null;
+  d.waitVote = null;
+  log(
+    `${d.name} cleared votes. ρB→${pct(getRhoB())} (${getRhoBSource()}), wait→${getWaitTicks()} (${getWaitSource()}).`,
+    'system'
+  );
+  render();
+  populateGovern();
+}
+
+function populateBorrow() {
+  const vs = document.getElementById('voucherSelect');
+  vs.innerHTML = state.depositors.map(d =>
+    `<option value="${d.id}">${d.name} (free ${fmt(getFree(d))})</option>`).join('');
+  const cs = document.getElementById('creditOwnerSelect');
+  const ok = state.depositors.filter(d => getMaxSellCr(d).cash > 0);
+  cs.innerHTML = ok.length
+    ? ok.map(d => {
+        const m = getMaxSellCr(d);
+        return `<option value="${d.id}">${d.name} (idle Cr ${fmt(getCrIdle(d))} · max sell ${fmt(m.cash)} q=${m.q.toFixed(2)})</option>`;
+      }).join('')
+    : '<option value="">No sellable Cr</option>';
+  updateBorrowInfo();
+  vs.onchange = updateBorrowInfo;
+  cs.onchange = updateBorrowInfo;
+}
+
+function updateBorrowUI() {
+  const credit = document.getElementById('borrowType').value === 'credit';
+  document.getElementById('voucherField').style.display = credit ? 'none' : 'block';
+  document.getElementById('vouchedRateField').style.display = credit ? 'none' : 'block';
+  document.getElementById('borrowerNameWrap').style.display = credit ? 'none' : 'block';
+  document.getElementById('creditOwnerField').style.display = credit ? 'block' : 'none';
+  document.getElementById('creditCrField').style.display = credit ? 'block' : 'none';
+  document.getElementById('amountLabel').textContent = credit ? 'Cash to receive $ (blank = max)' : 'Amount $';
+  updateBorrowInfo();
+}
+
+function updateBorrowInfo() {
+  const box = document.getElementById('borrowInfo');
+  if (document.getElementById('borrowType').value === 'vouched') {
+    const v = state.depositors.find(d => d.id === parseInt(document.getElementById('voucherSelect').value));
+    if (!v) return;
+    const rhoV = (parseFloat(document.getElementById('vouchedRate').value) || 10) / 100;
+    const amt = parseFloat(document.getElementById('borrowAmount').value) || 0;
+    const rhoB = getRhoB();
+    const rec = amt * Math.min(rhoV, rhoB);
+    const exc = amt * Math.max(rhoV - rhoB, 0);
+    box.innerHTML =
+      `<strong>${v.name}</strong> can risk up to <span>${fmt(getFree(v))}</span>.` +
+      (amt > 0
+        ? `<br>If repaid &amp; they join the commons: ~<span>${fmt(rec*ALPHA_V)}</span> tax to vault, ~<span>${fmt(rec*(1-ALPHA_V))}</span> shared among other vouchers (by capital at risk), and <span>${fmt(rec)}</span> Cr reputation for them.${exc>0?` Extra rate above base stays private: <span>${fmt(exc)}</span>.`:''}`
+        : `<br>They get paid from <strong>real interest</strong> only after this loan is repaid.`);
+  } else {
+    const d = state.depositors.find(x => x.id === parseInt(document.getElementById('creditOwnerSelect').value));
+    if (!d) { box.textContent = 'First earn Cr by completing a trusted lend (join commons on repay), then you can turn Cr into cash here.'; return; }
+    const m = getMaxSellCr(d);
+    box.innerHTML = `<strong>${d.name}</strong> has <span>${fmt(getCrIdle(d))}</span> idle Cr. Can take about <span>${fmt(m.cash)}</span> cash now from the vault sell line.<br>Later they must buy it back (pay cash + interest) or forfeit that Cr.`;
+  }
+}
+
+function populateWithdraw() {
+  const ws = document.getElementById('withdrawSelect');
+  ws.innerHTML = state.depositors.map(d =>
+    `<option value="${d.id}">${d.name} (free ${fmt(getFree(d))})</option>`).join('');
+  ws.onchange = () => {
+    const d = state.depositors.find(x => x.id === parseInt(ws.value));
+    document.getElementById('withdrawInfo').innerHTML = d
+      ? `Free <span>${fmt(getFree(d))}</span> · lent <span>${fmt(getLockedVouch(d.id))}</span> · pending yield <span>${fmt(d.pendingInterest)}</span>`
+      : '—';
+  };
+  ws.onchange();
+}
+
+function render() {
+  decayAllFreshness();
+  document.getElementById('mTD').textContent = fmt(getTD());
+  document.getElementById('mReserve').textContent = fmt(state.reserve);
+  document.getElementById('mSellLine').textContent = `${fmt(getSellBucket())} / ${fmt(getCreditOut())}`;
+  document.getElementById('mBacking').textContent = fmt(getBackingPool());
+  document.getElementById('mBaseCr').textContent = getTotalIdleCr() < MIN_SELL_CR ? 'n/a' : fmt(getBaseCrValue());
+  document.getElementById('mRhoB').textContent = pct(getRhoB());
+  document.getElementById('mRhoBSrc').textContent = getRhoBSource() === 'voted' ? '(voted)' : '(history)';
+  document.getElementById('mRhoC').textContent = `${pct(getRhoC())} · ${pct(getUtilization())}`;
+
+  const wb = document.getElementById('warningBanner');
+  const u = getUtilization();
+  if (u >= 0.9) { wb.classList.add('show'); wb.textContent = 'The sell line is full — converting Cr to cash is squeezed right now. Backing for redeem still exists.'; }
+  else wb.classList.remove('show');
+
+  document.getElementById('paramBox').innerHTML =
+`αV=${ALPHA_V}  αC=${ALPHA_C}  βV=${BETA_V}  βCr=${BETA_CR}  (αC+βV+βCr=1)
+σ=${RESERVE_SELL_SHARE} sell share · (1−σ)=${(1-RESERVE_SELL_SHARE)} Cr backing
+q ≤ ${Q_MAX}  ·  Cr half-life ${CR_HALF_LIFE} ticks  ·  buyback term ~${BUYBACK_TERM} ticks
+ρC = ${CREDIT_BASE} + ${CREDIT_SLOPE}·U_sell   U_sell=L/(σ·R)
+ρB = idle-Cr vote · Tier-1 wait = idle-Cr vote (default ${DEFAULT_VOUCH_WAIT}) · unpaid → auto Reject`;
+
+  document.getElementById('econBox').innerHTML =
+`<span class="ok">Voucher pay:</span> from real repaid interest · weight ∝ capital at risk · only after a repaid loan proves the work
+<span class="ok">Accept:</span> tax→commons + Cr mint + claim pending share · <span class="ok">Reject:</span> keep own interest cash, no Cr
+<span class="ok">Reserve:</span> sell line σ·R · backing (1−σ)·R · base Cr$ = backing / idleCr
+<span class="ok">Govern:</span> idle Cr votes ρB + wait · miss wait → auto Reject
+<span class="bl">Sell / buyback / redeem:</span> see RULES.md · tick t=${state.tick} · headroom ${fmt(getHeadroom())}`;
+
+  const grid = document.getElementById('depositorsGrid');
+  if (!state.depositors.length) grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No one yet — add money to start.</div>';
+  else grid.innerHTML = state.depositors.map(d => {
+    const locked = getLockedVouch(d.id);
+    const cash = d.deposit + d.claimedInterest;
+    return `<div class="depositor-card${locked>0?' voucher-active':''}">
+      <div class="dep-name">${d.name}</div>
+      <div class="dep-role">${locked>0?'Vouching now':'Wallet'}</div>
+      <div class="dep-deposit">${fmt(cash)}</div>
+      <div class="dep-interest">Spendable cash · pending share ${fmt(d.pendingInterest)}</div>
+      <div class="dep-credit">Reputation Cr: ${fmt(getCrIdle(d))} idle · ${fmt(getCrSold(d))} sold</div>
+      ${locked>0?`<div class="dep-interest" style="color:var(--red)">At risk (locked): ${fmt(locked)}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const ll = document.getElementById('loansList');
+  if (!state.loans.length) ll.innerHTML = '<div class="empty-state">No open loans. Lend to someone to create one.</div>';
+  else ll.innerHTML = state.loans.map(l => {
+    const v = state.depositors.find(d => d.id === (l.voucherId || l.creditOwnerId));
+    const tag = l.type === 'vouched' ? 'trusted lend' : 'Cr → cash';
+    const pastWait = l.type === 'vouched' && l.dueTick != null && state.tick >= l.dueTick;
+    const extra = l.type === 'credit'
+      ? `<br><span style="color:var(--muted)">Sold ${fmt(l.crSold||0)} Cr · repay by tick ${l.dueTick||'?'}</span>`
+      : `<br><span style="color:var(--muted)">Voucher ${v?v.name:'?'} · ${pct(l.rate)} interest · due tick ${l.dueTick||'?'}${pastWait?' · late':''}</span>`;
+    return `<div class="loan-row">
+      <div class="loan-info"><span class="loan-type ${l.type==='vouched'?'type-vouched':'type-credit'}">${tag}</span>
+        <strong> ${l.borrowerName}</strong> · ${fmt(l.amount)}${extra}
+      </div>
+      ${l.type==='credit'
+        ? `<button class="repay-btn" onclick="repayLoan(${l.id})">Repay &amp; renew Cr</button>`
+        : `<span style="display:flex;flex-direction:column;gap:6px">
+            ${pastWait ? '' : `<button class="repay-btn" onclick="repayLoan(${l.id},'accept')" title="Join commons: tax + earn Cr + claim shared yield">Repay · join commons</button>`}
+            <button class="repay-btn secondary" onclick="repayLoan(${l.id},'reject')" title="Private deal: keep interest as cash, no Cr">${pastWait ? 'Late · private repay only' : 'Repay · keep private'}</button>
+          </span>`}
+    </div>`;
+  }).join('');
+
+  const results = document.getElementById('creditResults');
+  if (!state.completedCreditSales.length) results.innerHTML = '<div class="empty-state">No completed sales.</div>';
+  else results.innerHTML = state.completedCreditSales.map(sale => {
+    const pnlLabel = sale.netPnl > 0.005 ? 'Profit' : sale.netPnl < -0.005 ? 'Loss' : 'Break-even';
+    const pnlAmount = sale.netPnl > 0.005 ? `+${fmt(sale.netPnl)}`
+      : sale.netPnl < -0.005 ? `-${fmt(Math.abs(sale.netPnl))}` : fmt(0);
+    const outcome = sale.status === 'expired'
+      ? `cash received ${fmt(sale.cashReceived)} · Cr forfeited ${fmt(sale.crLost)}`
+      : `cash received ${fmt(sale.cashReceived)} · paid ${fmt(sale.cashPaid)} · Cr returned ${fmt(sale.crSold)} + minted ${fmt(sale.crMinted)}`;
+    return `<div class="result-row">
+      <div class="result-info"><strong>${sale.sellerName}</strong> · ${sale.status} · t${sale.openedTick}→t${sale.settledTick}<br>${outcome}</div>
+      <div class="result-pnl ${sale.netPnl >= 0 ? 'profit' : 'loss'}">${pnlLabel}<br>${pnlAmount}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('autoInfo').innerHTML =
+    `Demo autoplay: <span>${state.auto.running?'on':'off'}</span> · actions <span>${state.stats.txCount}</span> · finished loans <span>${state.stats.completedLoans}</span>`;
+
+  if (document.getElementById('tab-borrow').style.display !== 'none') populateBorrow();
+  if (document.getElementById('tab-withdraw').style.display !== 'none') populateWithdraw();
+}
+
+// ═══════════ AUTO ═══════════
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function autoTick() {
+  const ops = [{ w: 25, f: () => processDeposit(Math.random()<0.7&&state.depositors.length?pick(state.depositors).name:`User-${ri(10,99)}`, ri(30,180)) }];
+  if (state.depositors.some(d => getFree(d) >= 20))
+    ops.push({ w: 28, f: () => {
+      const v = pick(state.depositors.filter(d => getFree(d) >= 20));
+      return processVouchedBorrow(v.id, Math.random()<0.5?pick(state.depositors).name:`B-${ri(10,99)}`, ri(15, Math.min(120, Math.floor(getFree(v)))), ri(5,18)/100);
+    }});
+  if (state.loans.length) ops.push({ w: 30, f: () => { repayLoan(pick(state.loans).id); return { ok: true }; } });
+  if (state.depositors.some(d => getMaxSellCr(d).cash > 15))
+    ops.push({ w: 12, f: () => {
+      const d = pick(state.depositors.filter(x => getMaxSellCr(x).cash > 15));
+      const m = getMaxSellCr(d);
+      return processCrSell(d.id, Math.min(m.cash, ri(15, Math.floor(m.cash))), null);
+    }});
+  let r = Math.random() * ops.reduce((s,o)=>s+o.w,0);
+  for (const o of ops) { r -= o.w; if (r <= 0) { o.f(); break; } }
+  render();
+}
+function startAuto() {
+  if (state.auto.running) return;
+  state.auto.running = true;
+  state.auto.timerId = setInterval(autoTick, 900);
+  log('Auto started.', 'system');
+  render();
+}
+function stopAuto() {
+  if (!state.auto.running) return;
+  clearInterval(state.auto.timerId);
+  state.auto.running = false;
+  log('Auto stopped.', 'system');
+  render();
+}
+function stepAuto() { autoTick(); }
+
+// ═══════════ CR FARM / SOCK-PUPPET SCENARIOS ═══════════
+// Queue of single UI actions (same as clicking Borrow / Accept tax→Cr / Sell / Redeem).
+// One action per tick — same cadence idea as Auto — no batch farmCycleOnce.
+let farmRun = {
+  active: false, timerId: null, injected: 0, cyclesDone: 0,
+  queue: [], step: 0, beforeBook: null, lines: [], kind: '', taxChoice: 'accept',
+  P: 100, rate: 0.1, delay: 500
+};
+
+function clearWorld() {
+  stopAuto();
+  stopFarmRun();
+  state.depositors = [];
+  state.loans = [];
+  state.reserve = 0;
+  state.totalInterestPaid = 0;
+  state.nextId = 1;
+  state.nextLoanId = 1;
+  state.tick = 0;
+  state.completedVouched = [];
+  state.completedCreditSales = [];
+  state.stats = { txCount: 0, totalLoansIssued: 0, completedLoans: 0 };
+  farmRun.injected = 0;
+  farmRun.cyclesDone = 0;
+  document.getElementById('eventLog').innerHTML = '';
+}
+function resetToSeed() {
+  clearWorld();
+  initSeed();
+  document.getElementById('farmReport').innerHTML = 'Reset to 10 founders.';
+}
+function stopFarmRun() {
+  if (farmRun.timerId) clearTimeout(farmRun.timerId);
+  farmRun.timerId = null;
+  farmRun.active = false;
+  farmRun.quiet = false;
+  const btn = document.getElementById('farmRunBtn');
+  if (btn) btn.disabled = false;
+}
+function depByName(name) {
+  return state.depositors.find(d => d.name === name);
+}
+function farmLog(msg, type = 'system') {
+  if (farmRun.quiet) return;
+  log(msg, type);
+}
+function isGroupWallet(d) {
+  return /^(Farm-|Sock-)/.test(d.name);
+}
+function groupWallets() {
+  return state.depositors.filter(isGroupWallet);
+}
+/** Spendable / claimable money (Cr is a separate claim — sell or redeem turns it into cash). */
+function walletCash(d) {
+  return Math.max(0, (d.deposit || 0) + (d.claimedInterest || 0) + (d.borrowed || 0));
+}
+function walletPending(d) {
+  return Math.max(0, (d.pendingInterest || 0) + (d.pendingCreditYield || 0));
+}
+function walletMoney(d) {
+  return walletCash(d) + walletPending(d);
+}
+function systemMoneyTotal() {
+  return state.depositors.reduce((s, d) => s + walletMoney(d), 0) + state.reserve;
+}
+function genuineWallets() {
+  return state.depositors.filter(d => d.name.startsWith('Genuine-'));
+}
+function captureGroupBooks(label) {
+  const rows = groupWallets().map(d => ({
+    name: d.name,
+    role: /-V\d+$/.test(d.name) ? 'voucher' : 'borrower',
+    cash: walletCash(d),
+    pending: walletPending(d),
+    money: walletMoney(d),
+    cr: getCr(d),
+    idle: getCrIdle(d),
+    sold: getCrSold(d)
+  }));
+  const money = rows.reduce((s, r) => s + r.money, 0);
+  const cash = rows.reduce((s, r) => s + r.cash, 0);
+  const crFace = rows.reduce((s, r) => s + r.cr, 0);
+  const crIdle = rows.reduce((s, r) => s + r.idle, 0);
+  const genu = genuineWallets();
+  return {
+    label, rows, money, cash, crFace, crIdle,
+    baseCr: getBaseCrValue(),
+    vault: state.reserve,
+    L: getCreditOut(),
+    gross: getReserveGross(),
+    systemMoney: systemMoneyTotal(),
+    genuineCount: genu.length,
+    genuineMoney: genu.reduce((s, d) => s + walletMoney(d), 0),
+    genuineCr: genu.reduce((s, d) => s + getCr(d), 0)
+  };
+}
+function scenarioBlurb(kind) {
+  const map = {
+    twoWallet: 'Two farm pairs borrow from themselves, Accept tax → mint Cr, then try to sell/redeem it for cash.',
+    twoWalletReject: 'Same setup but Reject tax (plain P2P) — control run: should mint almost no Cr.',
+    farmThenGenuine: 'Farm pairs mint a lot of Cr first. Then small outside (Genuine) wallets join and do real credit. Then the farm group tries to cash out.',
+    farmThenBigGenuine: 'Farm first, then larger outside Genuine activity, then farm cash-out.',
+    multiWallet: 'Five sock pairs rotate the same farm → dump loop.'
+  };
+  return map[kind] || kind;
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function farmP(text) { return `<p class="farm-p">${esc(text)}</p>`; }
+function farmH(text) { return `<div class="farm-h">${esc(text)}</div>`; }
+function paintFarmReport(extraHtml = '') {
+  const box = document.getElementById('farmReport');
+  if (!box) return;
+  box.innerHTML = (farmRun.lines || []).join('') + (extraHtml || '');
+}
+/** Narrow-panel wallet cards — no column alignment needed. */
+function formatWalletCards(book) {
+  const cards = book.rows.map(r => `
+    <div class="farm-w">
+      <div class="farm-w-top">
+        <span class="farm-w-name">${esc(r.name)}</span>
+        <span class="farm-w-role">${esc(r.role)}</span>
+      </div>
+      <div class="farm-w-grid">
+        <div><i>cash</i> <b>${esc(fmt(r.money))}</b></div>
+        <div><i>Cr face</i> <b>${esc(fmt(r.cr))}</b></div>
+        <div><i>idle</i> <b>${esc(fmt(r.idle))}</b></div>
+        <div><i>sold</i> <b>${esc(fmt(r.sold))}</b></div>
+      </div>
+    </div>`).join('');
+  return `<div class="farm-wallets">${cards}</div>
+    <p class="farm-gloss"><b>Cr face</b> = credit units minted (not cash). <b>idle</b> = still held (= ρB vote weight). <b>sold</b> = on vault sell-line (no vote until buyback). Cash is the only spendable column.</p>`;
+}
+function formatPhaseStory(phase, book, before) {
+  const dM = book.money - before.money;
+  const sign = dM >= 0 ? '+' : '';
+  let head = '';
+  const bits = [];
+  if (phase === 'afterFarm') {
+    head = 'STEP 1 — FARM LOOP DONE';
+    bits.push(farmP(`Farm group cash ${fmt(before.money)} → ${fmt(book.money)} (${sign}${fmt(dM)})`));
+    bits.push(farmP(`Minted ${fmt(book.crFace)} Cr (all idle). Vault ${fmt(book.vault)} from interest tax.`));
+    bits.push(farmP('Cash fell because borrowers paid interest; tax stayed in the reserve.'));
+  } else if (phase === 'afterGenuine') {
+    head = 'STEP 1b — GENUINE (OUTSIDE) JOINED';
+    bits.push(farmP(`Fresh deposits in: ${fmt(farmRun.injected)} — outside money, not farm profit.`));
+    bits.push(farmP(`Genuine: ${book.genuineCount} wallets · cash ${fmt(book.genuineMoney)} · Cr ${fmt(book.genuineCr)}`));
+    bits.push(farmP(`Farm group cash still ${fmt(book.money)}. Vault now ${fmt(book.vault)}.`));
+  } else if (phase === 'afterDump') {
+    head = 'STEP 2 — DUMP (Sell Cr → vault cash)';
+    bits.push(farmP(`Sold ${fmt(farmRun.dumpCr || 0)} Cr → ${fmt(farmRun.dumpCash || 0)} cash from vault.`));
+    bits.push(farmP(`Farm group cash now ${fmt(book.money)} (${sign}${fmt(dM)} vs start).`));
+    bits.push(farmP(`Vault ${fmt(book.vault)} · open sell loans L ${fmt(book.L)}.`));
+  } else if (phase === 'afterRedeem') {
+    head = 'STEP 3 — REDEEM (idle Cr @ base → backing cash)';
+    bits.push(farmP((farmRun.redeemCr || 0) > 0
+      ? `Redeemed ${fmt(farmRun.redeemCr)} Cr → ${fmt(farmRun.redeemCash)} cash.`
+      : 'No redeem paid — sell line full. Idle Cr waits until buybacks refill the vault.'));
+    bits.push(farmP(`Farm group cash now ${fmt(book.money)} (${sign}${fmt(dM)} vs start).`));
+    bits.push(farmP(`Still holding Cr face ${fmt(book.crFace)} / idle ${fmt(book.crIdle)} · base ${formatBaseCr()}`));
+  }
+  return farmH(head) + bits.join('') + formatWalletCards(book);
+}
+function formatFinalStory(before, after) {
+  const dM = after.money - before.money;
+  const sign = dM >= 0 ? '+' : '';
+  let html = `<hr class="farm-hr">${farmH('SCORECARD — farm group cash only')}`;
+  html += farmP(`Start ${fmt(before.money)} → End ${fmt(after.money)} · Δ ${sign}${fmt(dM)}`);
+  html += `<div class="farm-wallets">`;
+  after.rows.forEach(r => {
+    const b = before.rows.find(x => x.name === r.name);
+    const start = b ? b.money : 0;
+    const dm = r.money - start;
+    const s2 = dm >= 0 ? '+' : '';
+    let note = '';
+    if (r.role === 'voucher') {
+      if (r.sold > 0.01) note = `${fmt(r.sold)} Cr sold (awaiting buyback)`;
+      else if (r.idle > 0.01) note = `${fmt(r.idle)} Cr idle (not cashed)`;
+      else if (r.cr > 0.01) note = `still ${fmt(r.cr)} Cr face`;
+    } else if (dm < -0.5) {
+      note = 'paid interest on farm borrows';
+    }
+    html += `
+      <div class="farm-w">
+        <div class="farm-w-top">
+          <span class="farm-w-name">${esc(r.name)}</span>
+          <span class="farm-w-role">${esc(s2 + fmt(dm))}</span>
+        </div>
+        <div class="farm-w-grid">
+          <div><i>start</i> <b>${esc(fmt(start))}</b></div>
+          <div><i>end</i> <b>${esc(fmt(r.money))}</b></div>
+        </div>
+        ${note ? `<p class="farm-p" style="margin-top:6px">${esc(note)}</p>` : ''}
+      </div>`;
+  });
+  html += `</div>`;
+  html += farmH('WHERE OUTSIDE MONEY FITS');
+  if (farmRun.injected > 0.5) {
+    html += farmP(`Genuine joined with ${fmt(farmRun.injected)} fresh cash.`);
+    html += farmP('That grows the vault — it is not the farm group printing money.');
+    html += farmP(`Genuine now hold ${fmt(after.genuineMoney)} cash and ${fmt(after.genuineCr)} Cr.`);
+  } else {
+    html += farmP('No Genuine wallets — closed farm loop only.');
+  }
+  html += farmP(`Vault ${fmt(after.vault)} · open sell loans L ${fmt(after.L)} · base ${formatBaseCr()}`);
+  const sellOk = after.L <= getSellBucket() + 1e-6;
+  html += sellOk
+    ? `<p class="farm-p farm-ok">HEALTH: sell-line OK</p>`
+    : `<p class="farm-p farm-bad">HEALTH: sell-line broken (L ${esc(fmt(after.L))} &gt; bucket ${esc(fmt(getSellBucket()))})</p>`;
+
+  html += farmH('BOTTOM LINE');
+  if (farmRun.taxChoice === 'reject') {
+    html += farmP(after.crFace < 0.5
+      ? 'Reject path minted no Cr — control looks right.'
+      : `Reject path still shows Cr ${fmt(after.crFace)} — unexpected.`);
+  } else if (dM > 0.5) {
+    html += `<p class="farm-p farm-note">Farm group ended ${esc(sign + fmt(dM))} richer in cash.</p>`;
+    html += farmP(farmRun.injected > 0.5
+      ? 'That gain came from vault/outsiders — not from thin air inside the farm loop.'
+      : 'Unexpected in a closed loop — check vault debit on sells.');
+  } else if (dM < -0.5) {
+    html += `<p class="farm-p farm-note">Farm group lost ${esc(fmt(Math.abs(dM)))} cash trying to farm &amp; cash out.</p>`;
+    html += farmP('Interest tax stayed in the commons; Cr face ≠ spendable dollars.');
+  } else {
+    html += farmP('Farm group cash roughly flat — farming did not pay.');
+  }
+  return html;
+}
+function setupSockWallets(wallets, cycles, P, rate) {
+  const interestNeed = P * rate * cycles + P;
+  wallets.forEach(w => {
+    state.depositors.push(mkDep(w.v, P * 3));
+    state.depositors.push(mkDep(w.b, interestNeed));
+  });
+  state.completedVouched = [{ rate, principal: P * 10 }];
+}
+
+/**
+ * Build a queue of ONE-BUTTON steps (same calls as UI / Auto).
+ * No batch shortcuts, no lock-freeze — order = click Borrow, then Accept/Reject, one loan at a time.
+ */
+function buildFarmStepQueue({ wallets, cycles, P, rate, taxChoice, kind }) {
+  const q = [];
+  for (let c = 1; c <= cycles; c++) {
+    wallets.forEach(w => {
+      q.push({
+        type: 'vouch',
+        label: `cycle ${c}: Borrow vouched ${w.b} ← ${w.v} $${P}`,
+        voucher: w.v, borrower: w.b, P, rate
+      });
+    });
+    // One repay click per loan opened this cycle (and any leftover vouched)
+    for (let i = 0; i < wallets.length; i++) {
+      q.push({
+        type: 'repayVouched',
+        label: `cycle ${c}: click ${taxChoice === 'accept' ? 'Accept tax→Cr' : 'Keep all $'} on next vouched loan`,
+        taxChoice
+      });
+    }
+    q.push({ type: 'markCycle', cycle: c });
+  }
+
+  q.push({ type: 'book', phase: 'afterFarm', title: 'after farm loop' });
+
+  if (kind === 'farmThenGenuine' || kind === 'farmThenBigGenuine') {
+    const big = kind === 'farmThenBigGenuine';
+    const rounds = big ? Math.max(5, Math.floor(cycles / 2)) : 1;
+    const n = big ? 3 : 2;
+    const dep = big ? 400 : 200;
+    const vp = big ? 100 : 20;
+    for (let g = 0; g < rounds; g++) {
+      for (let i = 0; i < n; i++) {
+        q.push({ type: 'genuineVouch', label: `genuine join+borrow #${g+1}.${i+1}`, deposit: dep, P: vp, rate });
+        q.push({ type: 'repayVouched', label: 'genuine: Accept tax→Cr', taxChoice: 'accept' });
+      }
+    }
+    q.push({ type: 'book', phase: 'afterGenuine', title: 'after genuine joined' });
+  }
+
+  // Dump: up to N individual Sell clicks (recomputed each time like the UI)
+  for (let i = 0; i < 20; i++) {
+    q.push({ type: 'sellOnce', label: `dump: Sell Cr click #${i + 1}` });
+  }
+  q.push({ type: 'book', phase: 'afterDump', title: 'after dump' });
+
+  for (let i = 0; i < 20; i++) {
+    q.push({ type: 'redeemOnce', label: `redeem: Redeem Cr click #${i + 1}` });
+  }
+  q.push({ type: 'book', phase: 'afterRedeem', title: 'after redeem' });
+  q.push({ type: 'done' });
+  return q;
+}
+
+function executeFarmStep(step) {
+  if (step.type === 'vouch') {
+    const v = depByName(step.voucher);
+    if (!v) return { ok: false, message: 'Missing voucher ' + step.voucher };
+    if (getFree(v) < step.P) {
+      return { ok: false, message: `${v.name} free ${fmt(getFree(v))} < P — stop (no top-up).` };
+    }
+    // Same function the Borrow button uses for Tier 1
+    return processVouchedBorrow(v.id, step.borrower, step.P, step.rate);
+  }
+  if (step.type === 'repayVouched') {
+    const loan = state.loans.find(l => l.type === 'vouched');
+    if (!loan) return { ok: true, skipped: true, message: 'No vouched loan to repay' };
+    // Same as clicking Accept tax→Cr / Keep all $
+    repayLoan(loan.id, step.taxChoice);
+    return { ok: true };
+  }
+  if (step.type === 'genuineVouch') {
+    const idx = state.depositors.filter(d => d.name.startsWith('Genuine-V')).length + 1;
+    const bCash = step.P * step.rate * 3 + 50;
+    const v = mkDep(`Genuine-V${idx}`, step.deposit);
+    const b = mkDep(`Genuine-B${idx}`, bCash);
+    state.depositors.push(v, b);
+    farmRun.injected += step.deposit + bCash;
+    return processVouchedBorrow(v.id, b.name, step.P, step.rate);
+  }
+  if (step.type === 'sellOnce') {
+    const d = state.depositors.find(x => /^(Farm|Sock)-V\d+$/.test(x.name) && getMaxSellCr(x).cash >= MIN_SELL_CASH);
+    if (!d) return { ok: true, skipped: true };
+    const m = getMaxSellCr(d);
+    const r = processCrSell(d.id, m.cash, m.cr);
+    if (r.ok) {
+      farmRun.dumpCash = (farmRun.dumpCash || 0) + (r.cash != null ? r.cash : m.cash);
+      farmRun.dumpCr = (farmRun.dumpCr || 0) + (r.cr != null ? r.cr : m.cr);
+    }
+    return r.ok ? r : { ok: true, skipped: true };
+  }
+  if (step.type === 'redeemOnce') {
+    const d = state.depositors.find(x => /^(Farm|Sock)-V\d+$/.test(x.name) && getCrIdle(x) >= MIN_SELL_CR && getBaseCrValue() > 0 && getMaxRedeemCash() >= MIN_SELL_CASH);
+    if (!d) return { ok: true, skipped: true };
+    const r = processCrRedeem(d.id, getCrIdle(d));
+    if (r.ok) {
+      farmRun.redeemCash = (farmRun.redeemCash || 0) + r.cash;
+      farmRun.redeemCr = (farmRun.redeemCr || 0) + r.cr;
+    }
+    return r.ok ? r : { ok: true, skipped: true };
+  }
+  if (step.type === 'markCycle') {
+    farmRun.cyclesDone = step.cycle;
+    return { ok: true };
+  }
+  if (step.type === 'book') {
+    const book = captureGroupBooks(step.title);
+    farmRun.books[step.phase] = book;
+    farmRun.lines.push('');
+    farmRun.lines.push(formatPhaseStory(step.phase, book, farmRun.beforeBook));
+    return { ok: true };
+  }
+  if (step.type === 'done') {
+    return { ok: true, done: true };
+  }
+  return { ok: false, message: 'Unknown step ' + step.type };
+}
+
+function finalizeFarmReport() {
+  const before = farmRun.beforeBook;
+  const after = farmRun.books.afterRedeem || farmRun.books.afterDump || farmRun.books.afterFarm || before;
+  farmRun.lines.push(formatFinalStory(before, after));
+  paintFarmReport();
+  stopFarmRun();
+  render();
+}
+
+function farmTick() {
+  if (!farmRun.active) return;
+  const q = farmRun.queue;
+  if (farmRun.qi >= q.length) {
+    finalizeFarmReport();
+    return;
+  }
+
+  // Skip no-op sell/redeem quickly but still one-at-a-time logically
+  let step = q[farmRun.qi++];
+  let result = executeFarmStep(step);
+  while (result.skipped && farmRun.qi < q.length && (step.type === 'sellOnce' || step.type === 'redeemOnce')) {
+    // drain remaining no-op sells/redeems without waiting
+    step = q[farmRun.qi++];
+    if (step.type !== 'sellOnce' && step.type !== 'redeemOnce') {
+      result = executeFarmStep(step);
+      break;
+    }
+    result = executeFarmStep(step);
+  }
+
+  if (!result.ok) {
+    farmRun.lines.push(farmP(`STOPPED: ${result.message}`));
+    log(result.message, 'system');
+    finalizeFarmReport();
+    return;
+  }
+  if (result.done) {
+    finalizeFarmReport();
+    return;
+  }
+
+  const g = captureGroupBooks('live');
+  paintFarmReport(
+    `<div class="farm-now">▶ ${esc(step.label || step.type)} · ${farmRun.qi}/${farmRun.queue.length}` +
+    ` · farm cash ${esc(fmt(g.money))} · vault ${esc(fmt(state.reserve))}` +
+    (farmRun.injected > 0 ? ` · genuine in ${esc(fmt(farmRun.injected))}` : '') +
+    `</div>`
+  );
+  render();
+  farmRun.timerId = setTimeout(farmTick, farmRun.delay);
+}
+
+function runFarmScenario() {
+  if (farmRun.active) return alert('Farm already running — Stop first.');
+  stopAuto();
+
+  const kind = document.getElementById('farmScenario').value;
+  const cycles = Math.max(1, parseInt(document.getElementById('farmCycles').value) || 20);
+  const P = Math.max(10, parseFloat(document.getElementById('farmPrincipal').value) || 100);
+  const rate = Math.max(0.01, (parseFloat(document.getElementById('farmRate').value) || 10) / 100);
+  const delay = Math.max(100, parseInt(document.getElementById('farmDelay').value) || 500);
+
+  clearWorld();
+  const taxChoice = kind === 'twoWalletReject' ? 'reject' : 'accept';
+  let wallets;
+  if (kind === 'multiWallet') {
+    wallets = [];
+    for (let i = 1; i <= 5; i++) wallets.push({ v: `Sock-V${i}`, b: `Sock-B${i}` });
+  } else {
+    wallets = [
+      { v: 'Farm-V1', b: 'Farm-B1' },
+      { v: 'Farm-V2', b: 'Farm-B2' }
+    ];
+  }
+  setupSockWallets(wallets, cycles, P, rate);
+
+  const beforeBook = captureGroupBooks('before');
+  const lines = [];
+  lines.push(farmH(`SCENARIO ${kind} · ${cycles} cycles · borrow ${fmt(P)} @ ${pct(rate)}`));
+  lines.push(farmP(scenarioBlurb(kind)));
+  lines.push(farmH('CAST — FARM GROUP'));
+  beforeBook.rows.forEach(r => {
+    lines.push(`<p class="farm-cast">${esc(r.name)} · ${esc(r.role)} · starts ${esc(fmt(r.money))} cash · no Cr</p>`);
+  });
+  lines.push(farmP(`Group total ${fmt(beforeBook.money)}`));
+  lines.push(farmH('CAST — OUTSIDE (Genuine)'));
+  if (kind === 'farmThenGenuine' || kind === 'farmThenBigGenuine') {
+    lines.push(farmP('Not on the board yet. They join after the farm loop with fresh deposits, do small real vouched loans, then the farm group tries to sell/redeem.'));
+  } else {
+    lines.push(farmP('None in this scenario — farm loop only.'));
+  }
+  lines.push(farmP(`Running like Auto: one UI action every ${delay}ms.`));
+
+  const queue = buildFarmStepQueue({ wallets, cycles, P, rate, taxChoice, kind });
+
+  farmRun.active = true;
+  farmRun.delay = delay;
+  farmRun.queue = queue;
+  farmRun.qi = 0;
+  farmRun.beforeBook = beforeBook;
+  farmRun.lines = lines;
+  farmRun.taxChoice = taxChoice;
+  farmRun.kind = kind;
+  farmRun.books = {};
+  farmRun.dumpCash = 0;
+  farmRun.dumpCr = 0;
+  farmRun.redeemCash = 0;
+  farmRun.redeemCr = 0;
+  farmRun.cyclesDone = 0;
+  farmRun.injected = 0;
+
+  document.getElementById('farmRunBtn').disabled = true;
+  paintFarmReport(`<p class="farm-now">Starting… ${queue.length} actions queued.</p>`);
+  render();
+
+  farmRun.timerId = setTimeout(farmTick, 1200);
+}
+
+initSeed();
+</script>
+</body>
+</html>

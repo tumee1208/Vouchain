@@ -1,0 +1,25 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Node
+node_modules/
+
+# Secrets
+.env
+.env.*
+
+# Local archive / old drafts — keep off the public repo
+_archive/
+
+# Not part of VouChain public demo
+CBL*.html
+*.head
+*.scriptpart
+_check_ids.py
+UPLOAD.md
+donor-badge.svg
+donor-badge/

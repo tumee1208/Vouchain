@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VouChain — the idea in plain language</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8eef4;
+  --glow:radial-gradient(1100px 480px at 8% -8%,#c5dde8 0%,transparent 55%),
+         radial-gradient(800px 360px at 95% 0%,#d5e5d8 0%,transparent 50%);
+  --surface:#fbfcfd;--ink:#15202b;--muted:#5c6b7a;--line:#c9d4df;
+  --teal:#0f6f68;--teal-deep:#0a524d;--teal-soft:rgba(15,111,104,.1);
+  --amber:#b45309;--display:'Fraunces',Georgia,serif;--sans:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);background-image:var(--glow);line-height:1.55;min-height:100vh}
+a{color:var(--teal-deep);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 72px}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:22px;font-size:13px;color:var(--muted)}
+.brand{font-family:var(--display);font-size:1.35rem;font-weight:700;color:var(--ink)}
+.brand em{font-style:normal;color:var(--teal)}
+.nav-links{display:flex;flex-wrap:wrap;gap:12px}
+h1{font-family:var(--display);font-size:clamp(1.85rem,4vw,2.4rem);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-bottom:12px}
+.lead{font-size:1.08rem;color:var(--ink);margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 10px 28px rgba(21,32,43,.05);margin-bottom:16px}
+.principle{background:var(--teal-soft);border-left:3px solid var(--teal);padding:12px 14px;border-radius:0 10px 10px 0;margin:14px 0}
+.principle strong{color:var(--teal-deep)}
+h2{font-family:var(--display);font-size:1.25rem;font-weight:560;margin:28px 0 10px;letter-spacing:-.02em}
+h3{font-size:1rem;font-weight:700;margin:16px 0 6px}
+p,li{font-size:.98rem;color:var(--ink)}
+p{margin-bottom:10px}
+ul,ol{padding-left:1.2rem;margin-bottom:12px}
+li{margin-bottom:6px;color:var(--muted)}
+li strong{color:var(--ink)}
+.muted{color:var(--muted);font-size:.92rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile h3{margin-top:0;color:var(--teal-deep)}
+.tile p{margin:0;font-size:.92rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:12px 0 16px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f0f4f8;font-weight:700}
+.flow{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;background:#f0f4f8;border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;color:var(--muted);margin:12px 0 16px;line-height:1.55}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-block;padding:11px 16px;border-radius:10px;font-weight:700;font-size:.95rem;background:var(--teal);color:#fff !important;text-decoration:none !important}
+.btn.secondary{background:#fff;color:var(--ink) !important;border:1px solid var(--line)}
+details{border:1px dashed var(--line);border-radius:12px;padding:0;margin:18px 0;background:rgba(255,255,255,.45)}
+details summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{border-bottom:1px solid var(--line)}
+details .inner{padding:8px 16px 16px}
+.footer{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="brand">Vou<em>Chain</em></div>
+    <div class="nav-links">
+      <a href="vouchain_simulator.html">Try the demo</a>
+      <a href="vouchain-schema.html">Schema</a>
+      <a href="RULES.md">Full rules</a>
+      <a href="FUNDRAISING.md">Donate</a>
+    </div>
+  </div>
+
+  <h1>The idea, in plain language</h1>
+  <p class="muted" style="margin-bottom:10px">Early idea / open prototype — not audited, not a finished product.</p>
+  <p class="lead">
+    VouChain lets people vouch for each other with <strong>real money at risk</strong>.
+    Successful repayments build a shared commons and a reputation asset called <strong>Cr</strong>.
+    Cr is not free cash — it is standing you earned.
+  </p>
+
+  <div class="card">
+    <div class="principle">
+      <strong>How vouchers get paid:</strong> from <strong>real repaid interest</strong>,
+      weighted by <strong>capital at risk</strong>, and <strong>only after</strong> they prove
+      they brought in a repaid loan. That is the work — not printing money.
+    </div>
+    <div class="cta">
+      <a class="btn" href="vouchain_simulator.html">Simulator</a>
+      <a class="btn secondary" href="vouchain-concept-paper.md">Longer draft</a>
+    </div>
+  </div>
+
+  <h2>Why it exists</h2>
+  <p>Most DeFi borrowing needs spare collateral first. That locks out people who need credit but don’t already have capital sitting around.</p>
+  <p>Ordinary peer lending works when you trust someone and lock your own cash behind them — but success doesn’t become portable standing for the next loan, and the community has no shared capacity.</p>
+  <p><strong>VouChain’s bet:</strong> keep entry gated by a personal guarantee, then let people graduate into using standing they earned inside the system.</p>
+
+  <h2>Two layers</h2>
+  <div class="grid2">
+    <div class="tile">
+      <h3>Tier 1 — Trusted lend</h3>
+      <p>A voucher locks deposit behind a named borrower. If the borrower defaults, the voucher can lose that lock. The commons does not bail them out.</p>
+    </div>
+    <div class="tile">
+      <h3>Tier 2 — Reputation → cash</h3>
+      <p>Someone who earned Cr can sell it to the commons for cash, then buy it back later with interest — or lose that Cr if they don’t.</p>
+    </div>
+  </div>
+
+  <div class="flow">Deposit → Vouch → Borrower repays
+        ↓
+Commons grows · Cr may be minted · yield shared by capital at risk
+        ↓
+(optional) Sell Cr for cash → buy back later, or forfeit</div>
+
+  <h2>What happens on repay</h2>
+  <p>The borrower always pays interest. The voucher then chooses:</p>
+  <table>
+    <thead><tr><th>Choice</th><th>In plain words</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Join commons</strong></td>
+        <td>Part of interest taxes the vault; other active vouchers can share yield by capital at risk; the voucher earns <strong>Cr</strong> (reputation).</td>
+      </tr>
+      <tr>
+        <td><strong>Keep private</strong></td>
+        <td>Like offline P2P: keep your own interest as cash. <strong>No Cr</strong>. You give up pending network yield.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>If a vouched loan sits unpaid past the wait voted by idle-Cr holders, it is forced to the private path (no Cr).</p>
+
+  <h2>Words you’ll see</h2>
+  <table>
+    <thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Deposit</strong></td><td>Real cash in a wallet</td></tr>
+      <tr><td><strong>Voucher</strong></td><td>Person who locks cash behind a borrower</td></tr>
+      <tr><td><strong>Cr</strong></td><td>Reputation / credit standing — not spendable dollars by itself</td></tr>
+      <tr><td><strong>Commons vault (R)</strong></td><td>Shared cash from interest tax</td></tr>
+      <tr><td><strong>Idle Cr</strong></td><td>Cr you still hold (also your vote weight)</td></tr>
+      <tr><td><strong>Base rate ρB</strong></td><td>Ceiling for what the commons recognizes</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What this is not</h2>
+  <ul>
+    <li>Not a token sale or a promise of returns</li>
+    <li>Not “print Cr, cash out at face value”</li>
+    <li>Not a bailout fund for bad vouchers</li>
+  </ul>
+
+  <details>
+    <summary>More detail</summary>
+    <div class="inner">
+      <p>Sell/buyback math, reserve split, and anti-farm notes are in the longer draft and rules:</p>
+      <ul>
+        <li><a href="vouchain-concept-paper.md">Concept paper (long draft)</a></li>
+        <li><a href="RULES.md">RULES.md</a></li>
+        <li><a href="vouchain-schema.html">Schema</a></li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="cta">
+    <a class="btn" href="vouchain_simulator.html">Simulator</a>
+    <a class="btn secondary" href="FUNDRAISING.md">Donations</a>
+  </div>
+
+  <p class="footer">Overview page · not financial advice</p>
+</div>
+</body>
+</html>

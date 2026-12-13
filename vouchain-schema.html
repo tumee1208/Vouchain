@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VouChain — Schema</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e;
+    --green:#3fb950; --purple:#7b61ff; --orange:#f0883e; --blue:#58a6ff; --pink:#ff6b81;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.55;
+    padding:32px;max-width:920px;margin:0 auto;
+  }
+  h1{font-size:1.45rem;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+  h2{font-size:1.05rem;color:var(--blue);margin:28px 0 12px;
+     border-bottom:1px solid var(--border);padding-bottom:6px}
+  .panel{background:var(--panel);border:1px solid var(--border);
+         border-radius:10px;padding:18px;overflow-x:auto;margin-bottom:4px}
+  .mermaid{text-align:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+  .card{background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:14px;font-size:.86rem}
+  .card h3{font-size:.92rem;margin-bottom:8px}
+  .card.t1 h3{color:var(--purple)} .card.t2 h3{color:var(--orange)}
+  .card ul{margin:0 0 0 16px;color:var(--muted)}
+  .card li{margin:5px 0}
+  code{font-family:Consolas,monospace;background:#0d1117;padding:1px 5px;border-radius:4px;font-size:.82rem}
+  a{color:var(--blue)}
+  .math{font-family:Consolas,monospace;font-size:.88rem;background:#0d1117;border:1px solid var(--border);
+        border-radius:8px;padding:14px 16px;margin:10px 0 0;line-height:1.85;white-space:pre-wrap}
+  .math .ok{color:var(--green);font-weight:700}
+  .math .dim{color:var(--muted)}
+  .rsplit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:720px){.rsplit{grid-template-columns:1fr}}
+  .rbox{border:1px solid var(--border);border-radius:8px;padding:12px;font-size:.84rem;background:#0d1117}
+  .rbox h3{font-size:.86rem;color:var(--blue);margin-bottom:4px}
+  .rbox p{color:var(--muted)}
+  .rbox.no{border-style:dashed}
+  .rbox.no h3{color:var(--pink)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:.75rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<h1>⬡ VouChain — Schema</h1>
+<p class="sub">
+  Early prototype. Whole system at a glance.
+  <a href="vouchain-concept.html">concept</a> ·
+  <a href="vouchain_simulator.html">simulator</a> ·
+  <a href="FUNDRAISING.md">donate</a> ·
+  <a href="RULES.md">rules</a>
+</p>
+
+<h2>1. System map</h2>
+<section class="panel">
+<pre class="mermaid">
+flowchart TB
+  subgraph T1 ["TIER 1 - VOUCHED"]
+    V["Vouchers<br/>lock $ @ ρV"]:::v
+    B["Borrowers"]:::b
+    V -->|"locked capital"| B
+  end
+
+  subgraph CORE ["COMMONS"]
+    R["Reserve R"]:::r
+    CR["Cr stock<br/>reputation"]:::cr
+    YP["Voucher yield pool"]:::yp
+  end
+
+  subgraph T2 ["TIER 2 - SELL / BUYBACK"]
+    H["Cr holders"]:::h
+    H -->|"sell Cr -> cash"| R
+    H -->|"buyback + ρC"| R
+  end
+
+  B -->|"αV · I_rec"| R
+  B -->|"1−αV · I_rec"| YP
+  B -->|"Cr += I_rec"| CR
+  YP -->|"exclude backer"| V
+  CR --> H
+  R -.->|"headroom · ρC(U)"| H
+
+  classDef v fill:#1e1638,stroke:#7b61ff,color:#e6edf3;
+  classDef b fill:#122418,stroke:#3fb950,color:#e6edf3;
+  classDef h fill:#2a1f12,stroke:#f0883e,color:#e6edf3;
+  classDef r fill:#0d2137,stroke:#58a6ff,color:#58a6ff;
+  classDef cr fill:#0d2137,stroke:#58a6ff,color:#cfe6ff;
+  classDef yp fill:#2a1218,stroke:#ff6b81,color:#ff6b81;
+</pre>
+<div class="legend">
+  <span>Purple = vouchers · Green = Tier‑1 borrowers · Orange = Cr holders · Blue = Reserve / Cr · Pink = yield</span>
+</div>
+</section>
+
+<h2>2. Two tiers</h2>
+<section class="panel">
+<div class="two">
+  <div class="card t1">
+    <h3>Tier 1 — Vouched</h3>
+    <ul>
+      <li>Voucher locks own $ behind a borrower at <code>ρV</code></li>
+      <li>On repay, voucher <strong>Accepts or Rejects</strong> the ρB tax</li>
+      <li><strong>Accept:</strong> <code>I_rec</code> communal → <code>αV→R</code>, pool, <code>Cr += I_rec</code></li>
+      <li><strong>Reject:</strong> plain P2P — keep own interest · <strong>no Cr</strong> · forfeit pending → others</li>
+      <li>Default hits the voucher only — not R</li>
+    </ul>
+  </div>
+  <div class="card t2">
+    <h3>Tier 2 — Sell Cr / buyback</h3>
+    <ul>
+      <li>Not a conventional loan</li>
+      <li><strong>Sell</strong> idle Cr to R → cash out (capped by q, U, headroom)</li>
+      <li><strong>Buyback</strong> option: return cash + <code>ρC</code> premium</li>
+      <li>Premium: <code>αC → R</code>, <code>min(βV,αC) →</code> vouchers, <code>βCr →</code> idle Cr</li>
+      <li>Anti-print: <code>q ≤ 1</code></li>
+    </ul>
+  </div>
+</div>
+<div class="math"><span class="dim">// Tier 1 repay — voucher chooses</span>
+I = ρV·P
+<span class="ok">ACCEPT:</span> I_rec=min(ρV,ρB)·P → R+=αV·I_rec · pool+=(1−αV)·I_rec · Cr+=I_rec
+<span class="dim">REJECT:</span> voucher keeps all I as cash · no Cr · R unchanged
+
+<span class="dim">// Tier 2 buyback premium on cash B</span>
+I = ρC·B
+<span class="ok">R += αC·I + max(0, βV·I − αC·I)</span>
+Vouchers += min(βV·I, αC·I)
+IdleCr   += βCr·I</div>
+</section>
+
+<h2>3. Reserve — why R is involved</h2>
+<section class="panel">
+<div class="rsplit">
+  <div class="rbox">
+    <h3>① Tax</h3>
+    <p><code>αV · I_rec</code> from Tier 1 — permanent commons funding.</p>
+  </div>
+  <div class="rbox">
+    <h3>② Sell line σ·R</h3>
+    <p>Only this slice pays Cr sell/buybacks. Headroom = <code>σ·R − L</code>.</p>
+  </div>
+  <div class="rbox">
+    <h3>③ Cr backing (1−σ)·R</h3>
+    <p>Base Cr value = backing ÷ idle Cr. Redeem burns Cr for that cash.</p>
+  </div>
+  <div class="rbox">
+    <h3>④ Open sellouts L</h3>
+    <p>Cash out on buybacks. <code>U = L/(σ·R)</code>. Cap <code>L ≤ σ·R</code>.</p>
+  </div>
+  <div class="rbox">
+    <h3>⑤ Buyback recovery</h3>
+    <p>Sale cash returned + <code>αC</code> (and βV excess) premium.</p>
+  </div>
+  <div class="rbox">
+    <h3>⑥ Price signal</h3>
+    <p>As U on sell line rises: <code>ρC</code> up, sell size down (arc / slip).</p>
+  </div>
+  <div class="rbox">
+    <h3>⑦ Yield fallback</h3>
+    <p>If no other recipients, orphan pools → R.</p>
+  </div>
+  <div class="rbox no" style="grid-column:1/-1">
+    <h3>✗ Not for</h3>
+    <p>Tier‑1 default bailouts · not = total deposits · not personal debt (Tier 2 is sell + option).</p>
+  </div>
+</div>
+</section>
+
+<h2>4. Core identities</h2>
+<section class="panel">
+<div class="math">ρB     = R-holder governance (fallback: completed vouched history)
+w_k    = Locked_k × (1−αV) × min(ρV_k, ρB)      <span class="dim">// yield weight</span>
+σ      = sell share of R (prototype 0.50)
+SellBucket = σ·R · Backing = (1−σ)·R
+U      = L / (σ·R)                             <span class="dim">// sell-line utilization</span>
+B_sell ≤ min(Cr·q, σR−L, arc/slip)            <span class="ok">q ≤ 1</span>
+BaseCr = Backing / IdleCr                       <span class="dim">// redeem value</span>
+
+Typical params: αV=0.20 · αC=0.30 · βV=0.50 · βCr=0.20 · σ=0.50</div>
+</section>
+
+<h2>5. Governance — idle Cr holders vote ρB + Tier‑1 wait</h2>
+<section class="panel">
+<p class="sub" style="margin:0 0 12px">
+  People who hold <strong>idle Cr</strong> vote <code>ρB</code> and how long Tier‑1 may stay unpaid.
+  Weight = idle Cr. Unpaid by the wait → <strong>auto Reject</strong> (no Cr). Sell/redeem cuts weight.
+</p>
+<div class="math"><span class="dim">// weight = idle Cr (face − sold)</span>
+<span class="ok">ρB = Σ (idleCr · vote) / Σ idleCr</span>
+<span class="ok">waitTicks = round( Σ (idleCr · waitVote) / Σ idleCr )</span>   <span class="dim">// default 5</span>
+
+Tier-1 open:     dueTick = open + waitTicks
+unpaid by due:   auto Reject (or default if borrower broke) — no Cr, Accept blocked
+
+<span class="dim">// what ρB does</span>
+I_rec = min(ρV, ρB)·P · I_exc = max(ρV−ρB,0)·P
+yield weight uses min(ρV, ρB)</div>
+</section>
+
+<p class="sub" style="margin-top:28px">
+  <a href="vouchain-concept.html">Concept</a> ·
+  <a href="vouchain-concept-paper.md">Full draft (.md)</a> ·
+  <a href="vouchain_simulator.html">Simulator</a> ·
+  <a href="FUNDRAISING.md">Donate</a>
+</p>
+
+<script>
+  mermaid.initialize({
+    startOnLoad:true, theme:'dark', securityLevel:'loose',
+    themeVariables:{ fontSize:'14px', lineColor:'#8b949e' },
+    flowchart:{ curve:'basis', nodeSpacing:40, rankSpacing:50, useMaxWidth:true }
+  });
+</script>
+</body>
+</html>
